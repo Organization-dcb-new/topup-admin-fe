@@ -113,6 +113,7 @@ function PaymentCategoryForm({
           <p id={`${ids}-icon`} className={hudLabelClass}>{t('paymentCategoryPage.form.iconLabel')}</p>
           <ImageDropzone
             value={icon ?? ''}
+            downloadName={category?.name}
             onChange={(url) => setValue('icon_url', url, { shouldDirty: true })}
             onUploadingChange={setUploading}
             aspectClassName='aspect-square'

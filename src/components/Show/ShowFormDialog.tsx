@@ -101,6 +101,7 @@ function ShowForm({ show, onDone }: { show?: Show; onDone: () => void }) {
           <p id={`${ids}-image`} className={hudLabelClass}>{t('showPage.form.imageLabel')}</p>
           <ImageDropzone
             value={values.image ?? ''}
+            downloadName={values.name}
             onChange={(url) => setValue('image', url, { shouldDirty: true })}
             onUploadingChange={setUploading}
             aspectClassName='aspect-square'

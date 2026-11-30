@@ -105,6 +105,15 @@
       "blogThumbnail": "1600 × 900 px (16:9) · JPG/WebP. Tampil di atas artikel dan di kartunya."
     }
   },
+  "imageDownload": {
+    "button": "Unduh gambar",
+    "buttonNamed": "Unduh gambar {{name}}",
+    "openedInTab": "Gambar dibuka di tab baru. Simpan dari sana (klik kanan → Simpan gambar).",
+    "errors": {
+      "notFound": "Gambar tidak ditemukan di penyimpanan.",
+      "failed": "Gagal mengunduh gambar. Coba lagi."
+    }
+  },
   "dateRangeFilter": {
     "clear": "Hapus tanggal"
   },

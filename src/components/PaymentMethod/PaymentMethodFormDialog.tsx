@@ -178,6 +178,7 @@ function PaymentMethodForm({ method, existingNames, nextSortOrder, onDone }: Pay
           <p id={`${ids}-icon`} className={hudLabelClass}>{t('paymentMethodPage.form.iconLabel')}</p>
           <ImageDropzone
             value={icon ?? ''}
+            downloadName={method?.full_name || name}
             onChange={(url) => setValue('icon_url', url, { shouldDirty: true })}
             onUploadingChange={setUploading}
             aspectClassName='aspect-square'

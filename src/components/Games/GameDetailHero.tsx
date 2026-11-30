@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { ImageIcon, Pencil } from 'lucide-react'
 
 import { hudEyebrowClass, hudPrimaryButtonClass } from '@/components/Auth/hud-styles'
+import { ImageDownloadButton } from '@/components/ui/image-download-button'
 import { PERM } from '@/constants/permissions'
 import { usePermissions } from '@/hooks/usePermissions'
 import { cn } from '@/lib/utils'
@@ -25,13 +26,19 @@ export function GameDetailHero({ game, onEdit, onImages }: GameDetailHeroProps) 
   return (
     <section className='bg-slate-200/80 p-px hud-clip animate-in fade-in slide-in-from-bottom-3 duration-500 ease-hud'>
       <div className='overflow-hidden bg-white hud-clip'>
-        <GameBanner src={game.banner_url} />
+        <GameBanner src={game.banner_url} name={game.name} />
         <div className='h-1 bg-linear-to-r from-brand-purple to-brand-cyan' aria-hidden />
 
         <div className='px-5 pb-5 sm:px-7 sm:pb-6'>
           <div className='flex flex-col gap-4 sm:flex-row sm:items-start'>
             <span className='relative -mt-12 block size-24 shrink-0 overflow-hidden rounded-xl bg-white shadow-lg ring-4 ring-white sm:-mt-14 sm:size-28'>
               <GameThumb src={game.thumbnail_url} className='size-full' iconClassName='size-8' />
+              <ImageDownloadButton
+                url={game.thumbnail_url?.trim()}
+                name={`${game.name} thumbnail`}
+                variant='overlay'
+                className='absolute bottom-1 right-1 size-7'
+              />
             </span>
             <div className='min-w-0 flex-1 space-y-1.5 sm:pt-4'>
               <p className={hudEyebrowClass}>
@@ -68,7 +75,7 @@ export function GameDetailHero({ game, onEdit, onImages }: GameDetailHeroProps) 
   )
 }
 
-function GameBanner({ src }: { src?: string | null }) {
+function GameBanner({ src, name }: { src?: string | null; name: string }) {
   // Keyed on the URL, so a replaced banner gets a fresh chance to load.
   const [failedSrc, setFailedSrc] = useState<string | null>(null)
   const url = src?.trim()
@@ -84,6 +91,7 @@ function GameBanner({ src }: { src?: string | null }) {
         </div>
       )}
       <div className='absolute inset-0 bg-linear-to-t from-slate-950/35 to-transparent' aria-hidden />
+      <ImageDownloadButton url={show ? url : undefined} name={`${name} banner`} variant='overlay' className='absolute right-3 top-3' />
     </div>
   )
 }

@@ -10,6 +10,7 @@ import { CategoryProductFormDialog } from '@/components/CategoryProduct/Category
 import { CategoryProductsDialog } from '@/components/CategoryProduct/CategoryProductsDialog'
 import { DashboardLayout } from '@/components/Layout/dashboard-layout'
 import { HudPagination } from '@/components/Layout/hud-pagination'
+import { ImageDownloadButton } from '@/components/ui/image-download-button'
 import { PERM } from '@/constants/permissions'
 import { useDeleteCategoryProduct, useGetCategoryProduct } from '@/hooks/useCategoryProduct'
 import { usePermissions } from '@/hooks/usePermissions'
@@ -290,6 +291,7 @@ function CategoryCard({ category, order, onProducts, onRename, onDelete }: Categ
             </div>
 
             <div className='flex items-center justify-end gap-0.5 border-t border-slate-100 pt-3'>
+              <ImageDownloadButton url={category.icon_url} name={category.name} />
               <Can permission={PERM.categoryProductUpdate}>
                 <button
                   type='button'

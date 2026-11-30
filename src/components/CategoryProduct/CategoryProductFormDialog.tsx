@@ -122,7 +122,7 @@ function CreateForm({ onDone }: { onDone: () => void }) {
     resolver: zodResolver(createCategoryProductSchema),
     defaultValues: { game_id: '', name: '', slug: '', icon_url: '', description: '', is_active: true },
   })
-  const [gameId, icon, isActive] = useWatch({ control, name: ['game_id', 'icon_url', 'is_active'] })
+  const [gameId, icon, isActive, categoryName] = useWatch({ control, name: ['game_id', 'icon_url', 'is_active', 'name'] })
   const nameField = register('name')
   const slugField = register('slug')
 
@@ -181,6 +181,7 @@ function CreateForm({ onDone }: { onDone: () => void }) {
           <p id={`${ids}-icon`} className={hudLabelClass}>{t('categoryProductPage.form.iconLabel')}</p>
           <ImageDropzone
             value={icon ?? ''}
+            downloadName={categoryName}
             onChange={(url) => setValue('icon_url', url, { shouldDirty: true })}
             onUploadingChange={setUploading}
             aspectClassName='aspect-square'

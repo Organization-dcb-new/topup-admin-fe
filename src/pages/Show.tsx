@@ -10,6 +10,7 @@ import { DashboardLayout } from '@/components/Layout/dashboard-layout'
 import { ShowFormDialog } from '@/components/Show/ShowFormDialog'
 import { ShowGamesDialog } from '@/components/Show/ShowGamesDialog'
 import { SHOW_BADGES, type ShowBadgeKey } from '@/components/Show/show-flags'
+import { ImageDownloadButton } from '@/components/ui/image-download-button'
 import { Switch } from '@/components/ui/switch'
 import { PERM } from '@/constants/permissions'
 import { usePermissions } from '@/hooks/usePermissions'
@@ -307,6 +308,7 @@ function ShowCard({ show, order, onEdit, onGames, onDelete }: ShowCardProps) {
             </div>
 
             <div className='mt-auto flex items-center justify-end gap-0.5 border-t border-slate-100 pt-3'>
+              <ImageDownloadButton url={show.image} name={show.name} />
               <Can permission={PERM.showUpdate}>
                 <button
                   type='button'

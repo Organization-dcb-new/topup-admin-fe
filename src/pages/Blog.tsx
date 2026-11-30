@@ -9,6 +9,7 @@ import { hudEyebrowClass, hudPrimaryButtonClass } from '@/components/Auth/hud-st
 import { BlogEditor } from '@/components/Blog/BlogEditor'
 import { DashboardLayout } from '@/components/Layout/dashboard-layout'
 import { HudPagination } from '@/components/Layout/hud-pagination'
+import { ImageDownloadButton } from '@/components/ui/image-download-button'
 import { PERM } from '@/constants/permissions'
 import { useDeleteBlog, useGetBlogs } from '@/hooks/useBlog'
 import { formatBackendDateTime } from '@/lib/backend-datetime'
@@ -206,6 +207,7 @@ function BlogCard({ blog, order, onEdit, onDelete }: BlogCardProps) {
                 <span className='truncate'>{formatBackendDateTime(blog.published_at || blog.created_at, 'dd MMM yyyy')}</span>
               </span>
               <div className='flex shrink-0 items-center gap-0.5'>
+                <ImageDownloadButton url={blog.thumbnail} name={blog.title} />
                 <Can permission={PERM.blogUpdate}>
                   <button
                     type='button'

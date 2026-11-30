@@ -266,6 +266,7 @@ export function BlogEditor({ blog, onClose }: BlogEditorProps) {
               <p id={`${ids}-thumb`} className={hudLabelClass}>{t('blogPage.editor.thumbnailLabel')}</p>
               <ImageDropzone
                 value={values.thumbnail ?? ''}
+                downloadName={values.title}
                 onChange={(url) => set('thumbnail', url)}
                 onUploadingChange={setUploading}
                 aspectClassName='aspect-video'

@@ -81,6 +81,7 @@ function GameImageForm({ game, onDone }: { game: ImageGame; onDone: () => void }
           <p id={`${ids}-thumb`} className={hudLabelClass}>{t('gameImageModal.thumbnailLabel')}</p>
           <ImageDropzone
             value={thumbnail}
+            downloadName={`${game.name} thumbnail`}
             onChange={setThumbnail}
             onUploadingChange={setUploadingThumb}
             aspectClassName='aspect-square'
@@ -109,6 +110,7 @@ function GameImageForm({ game, onDone }: { game: ImageGame; onDone: () => void }
           <ImageDropzone
             key={bannerKey}
             value={banner}
+            downloadName={`${game.name} banner`}
             onChange={setBanner}
             onUploadingChange={setUploadingBanner}
             aspectClassName='aspect-[3/1]'
