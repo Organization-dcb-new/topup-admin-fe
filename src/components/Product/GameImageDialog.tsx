@@ -5,6 +5,7 @@ import { ImagePlus, Loader2 } from 'lucide-react'
 import { FieldMessage } from '@/components/Auth/AuthPanel'
 import { hudEyebrowClass, hudLabelClass, hudPrimaryButtonClass } from '@/components/Auth/hud-styles'
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog'
+import { ImageDownloadButton } from '@/components/ui/image-download-button'
 import { ImageDropzone } from '@/components/ui/image-dropzone'
 import type { GameNames } from '@/hooks/useGame'
 import { useChangeProductImageByGame, useGetProducts, useProductsByGame } from '@/hooks/useProduct'
@@ -137,6 +138,7 @@ function GameImageForm({ initialGame, games, canPickGame, pending, onCancel, onS
           <p id={`${ids}-image`} className={hudLabelClass}>{t('productsPage.gameImage.image')}</p>
           <ImageDropzone
             value={image}
+            downloadName={gameName}
             onChange={setImage}
             onUploadingChange={setUploading}
             aspectClassName='aspect-square'
@@ -148,9 +150,12 @@ function GameImageForm({ initialGame, games, canPickGame, pending, onCancel, onS
         </div>
         <div className='space-y-2'>
           <p className={hudLabelClass}>{t('productsPage.gameImage.current')}</p>
-          <div className='grid aspect-square place-items-center overflow-hidden rounded-lg border border-dashed border-slate-200 bg-slate-50'>
+          <div className='relative grid aspect-square place-items-center overflow-hidden rounded-lg border border-dashed border-slate-200 bg-slate-50'>
             {currentImage ? (
-              <img src={currentImage} alt='' className='size-full object-contain p-3' />
+              <>
+                <img src={currentImage} alt='' className='size-full object-contain p-3' />
+                <ImageDownloadButton url={currentImage} name={gameName} variant='overlay' className='absolute right-2 top-2' />
+              </>
             ) : (
               <span className='px-3 text-center text-xs text-slate-400'>
                 {gameId ? t('productsPage.gameImage.noCurrent') : t('productsPage.gameImage.pickFirst')}

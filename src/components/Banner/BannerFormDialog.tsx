@@ -91,6 +91,7 @@ function BannerForm({ banner, onDone }: { banner?: Banner; onDone: () => void })
         <p id={`${ids}-image`} className={hudLabelClass}>{t('bannerPage.form.imageLabel')}</p>
         <ImageDropzone
           value={image}
+          downloadName='banner'
           onChange={(url) => setValue('image', url, { shouldDirty: true, shouldValidate: isSubmitted })}
           onUploadingChange={setUploading}
           aspectClassName='aspect-[16/5]'

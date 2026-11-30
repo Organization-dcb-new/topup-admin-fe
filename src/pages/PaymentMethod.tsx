@@ -9,6 +9,7 @@ import { hudEyebrowClass, hudInputClass, hudPrimaryButtonClass } from '@/compone
 import { DashboardLayout } from '@/components/Layout/dashboard-layout'
 import { PaymentMethodFormDialog } from '@/components/PaymentMethod/PaymentMethodFormDialog'
 import { formatFee, formatLimit } from '@/components/PaymentMethod/payment-format'
+import { ImageDownloadButton } from '@/components/ui/image-download-button'
 import { Input } from '@/components/ui/input'
 import { Switch } from '@/components/ui/switch'
 import { PERM } from '@/constants/permissions'
@@ -275,6 +276,7 @@ function MethodRow({ method, onEdit, onDelete }: { method: PaymentMethod; onEdit
             className='mr-2 data-[state=checked]:bg-emerald-500'
           />
         )}
+        <ImageDownloadButton url={method.icon_url} name={method.full_name || method.name} />
         <Can permission={PERM.paymentMethodUpdate}>
           <button
             type='button'

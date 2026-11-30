@@ -105,6 +105,15 @@
       "blogThumbnail": "1600 × 900 px (16:9) · JPG/WebP. It heads the article and its card."
     }
   },
+  "imageDownload": {
+    "button": "Download image",
+    "buttonNamed": "Download image of {{name}}",
+    "openedInTab": "The image opened in a new tab. Save it from there (right-click → Save image).",
+    "errors": {
+      "notFound": "The image was not found in the storage.",
+      "failed": "Could not download the image. Try again."
+    }
+  },
   "dateRangeFilter": {
     "clear": "Clear dates"
   },

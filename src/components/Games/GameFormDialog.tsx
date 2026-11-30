@@ -142,7 +142,7 @@ function CreateGameForm({ onDone }: { onDone: () => void }) {
       inputs: [{ key: 'user_id', label: 'User ID', input_type: 'tel', placeholder: '' }],
     },
   })
-  const [thumb, banner] = useWatch({ control, name: ['thumbnail_url', 'banner_url'] })
+  const [thumb, banner, gameName] = useWatch({ control, name: ['thumbnail_url', 'banner_url', 'name'] })
   const nameField = register('name')
   const slugField = register('slug')
 
@@ -270,6 +270,7 @@ function CreateGameForm({ onDone }: { onDone: () => void }) {
                 <p id={`${ids}-thumb`} className={hudLabelClass}>{t('gameForm.thumbnailLabel')}</p>
                 <ImageDropzone
                   value={thumb ?? ''}
+                  downloadName={gameName ? `${gameName} thumbnail` : undefined}
                   onChange={(url) => setValue('thumbnail_url', url, { shouldDirty: true, shouldValidate: isSubmitted })}
                   onUploadingChange={setUploadingThumb}
                   aspectClassName='aspect-square'
@@ -282,6 +283,7 @@ function CreateGameForm({ onDone }: { onDone: () => void }) {
                 <p id={`${ids}-banner`} className={hudLabelClass}>{t('gameForm.bannerLabel')}</p>
                 <ImageDropzone
                   value={banner ?? ''}
+                  downloadName={gameName ? `${gameName} banner` : undefined}
                   onChange={(url) => setValue('banner_url', url, { shouldDirty: true })}
                   onUploadingChange={setUploadingBanner}
                   aspectClassName='aspect-[3/1]'

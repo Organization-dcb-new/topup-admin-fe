@@ -14,6 +14,7 @@ import { ActiveChip, MarkupChip, StockChip, UpdatedBy } from '@/components/Produ
 import { ProductPriceDialog } from '@/components/Product/ProductPriceDialog'
 import { EMPTY_PRODUCT_FILTERS, toProductParams, type ProductFilterState } from '@/components/Product/product-filters'
 import { marginOf, parseActor } from '@/components/Product/product-pricing'
+import { ImageDownloadButton } from '@/components/ui/image-download-button'
 import { PERM } from '@/constants/permissions'
 import { useAdminNames } from '@/hooks/useAdmin'
 import { useDebounce } from '@/hooks/useDebounce'
@@ -252,6 +253,7 @@ function ProductRow({ product, order, adminName, onPrice, onImage }: ProductRowP
       </div>
 
       <div className='col-start-2 row-start-1 flex shrink-0 items-center gap-0.5 xl:col-start-auto xl:row-start-auto'>
+        <ImageDownloadButton url={image} name={product.name} />
         <Can permission={PERM.productUpdatePrice}>
           <button
             type='button'

@@ -368,6 +368,7 @@ function AnnouncementForm({ announcement, onDone }: { announcement?: Announcemen
               <ImageDropzone
                 key={dropzoneKey}
                 value={imageUrl}
+                downloadName={title}
                 onChange={(url) => set('image_url', url)}
                 onUploadingChange={setUploading}
                 aspectClassName='aspect-video'

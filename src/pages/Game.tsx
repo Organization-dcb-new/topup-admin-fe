@@ -15,6 +15,7 @@ import { GamePriceDialog } from '@/components/Games/GamePriceDialog'
 import { formatMarkup, gameStatus } from '@/components/Games/game-utils'
 import { DashboardLayout } from '@/components/Layout/dashboard-layout'
 import { HudPagination } from '@/components/Layout/hud-pagination'
+import { ImageDownloadButton } from '@/components/ui/image-download-button'
 import { Input } from '@/components/ui/input'
 import { Segmented } from '@/components/ui/segmented'
 import { PERM } from '@/constants/permissions'
@@ -374,6 +375,7 @@ function GameRow({ game, order, listSearch, canUpdate, onImage, onEdit, onPrice 
       <GameStatusControl game={game} />
 
       <div className='flex items-center gap-0.5 justify-self-end'>
+        <ImageDownloadButton url={game.thumbnail_url?.trim()} name={game.name} />
         <Can permission={PERM.gameUpdate}>
           <button
             type='button'

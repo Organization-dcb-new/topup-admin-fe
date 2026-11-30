@@ -9,6 +9,7 @@ import { hudEyebrowClass, hudPrimaryButtonClass } from '@/components/Auth/hud-st
 import { DashboardLayout } from '@/components/Layout/dashboard-layout'
 import { CategoryMethodsDialog } from '@/components/PaymentMethodCategory/CategoryMethodsDialog'
 import { PaymentCategoryFormDialog } from '@/components/PaymentMethodCategory/PaymentCategoryFormDialog'
+import { ImageDownloadButton } from '@/components/ui/image-download-button'
 import { Switch } from '@/components/ui/switch'
 import { PERM } from '@/constants/permissions'
 import { usePermissions } from '@/hooks/usePermissions'
@@ -239,6 +240,7 @@ function CategoryCard({ category, methods, order, canUpdate, onEdit, onMethods, 
             </div>
 
             <div className='flex items-center justify-end gap-0.5 border-t border-slate-100 pt-3'>
+              <ImageDownloadButton url={category.icon_url} name={category.name} />
               <Can permission={PERM.paymentCategoryUpdate}>
                 <button
                   type='button'

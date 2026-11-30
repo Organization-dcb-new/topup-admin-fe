@@ -15,6 +15,7 @@ import {
 } from '@/components/Announcement/AnnouncementParts'
 import { getAnnouncementStatus, type AnnouncementStatus } from '@/components/Announcement/announcement-status'
 import { DashboardLayout } from '@/components/Layout/dashboard-layout'
+import { ImageDownloadButton } from '@/components/ui/image-download-button'
 import { PERM } from '@/constants/permissions'
 import { formatMaintenanceInstant } from '@/helpers/maintenance-datetime'
 import { isAnnouncementGone, useDeleteAnnouncement, useGetAnnouncements } from '@/hooks/useAnnouncement'
@@ -257,6 +258,7 @@ function AnnouncementRow({ announcement: a, status, order, onEdit, onDelete }: A
 
         <div className='col-start-2 row-start-1 flex shrink-0 items-center justify-end gap-0.5 2xl:col-start-auto 2xl:row-start-auto'>
           <AnnouncementActiveToggle announcement={a} />
+          <ImageDownloadButton url={a.display === 'popup' ? a.image_url : undefined} name={a.title} />
           <Can permission={PERM.announcementUpdate}>
             <button
               type='button'

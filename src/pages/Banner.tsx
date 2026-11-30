@@ -24,6 +24,7 @@ import { BannerFormDialog } from '@/components/Banner/BannerFormDialog'
 import { LINK_KIND_META, linkKind } from '@/components/Banner/banner-link'
 import { DashboardLayout } from '@/components/Layout/dashboard-layout'
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog'
+import { ImageDownloadButton } from '@/components/ui/image-download-button'
 import { PERM } from '@/constants/permissions'
 import { useDeleteBanner, useGetBanners } from '@/hooks/useBanner'
 import { copyTextToClipboard } from '@/lib/copy-to-clipboard'
@@ -212,6 +213,7 @@ function BannerCard({ banner, order, onPreview, onEdit, onDelete }: BannerCardPr
           <div className='flex flex-1 items-center gap-2 p-4'>
             <LinkSummary link={banner.redirect_link} kind={kind} />
             <div className='flex shrink-0 items-center gap-0.5'>
+              <ImageDownloadButton url={banner.image} name={`banner ${order + 1}`} />
               {kind !== 'none' && <CopyLinkButton link={banner.redirect_link} />}
               <Can permission={PERM.bannerUpdate}>
                 <button
