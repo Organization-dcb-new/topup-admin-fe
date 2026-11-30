@@ -747,7 +747,9 @@
       "ACTIVE": "Aktif",
       "MAINTENANCE": "Maintenance",
       "HIDDEN": "Tersembunyi",
-      "checkId": "Cek ID"
+      "checkId": "Cek ID aktif",
+      "checkIdOff": "Cek ID nonaktif",
+      "checkIdHint": "Mengikuti check_id kategori LapakGaming, diperbarui setiap sync"
     },
     "toasts": {
       "created": "Game ditambahkan",
@@ -1228,8 +1230,6 @@
     "noMatchTitle": "Tidak ada yang cocok",
     "noMatchBody": "Ubah atau hapus filter untuk melihat lebih banyak.",
     "never": "Belum pernah",
-    "yes": "Ya",
-    "no": "Tidak",
     "close": "Tutup",
     "autoMapped": "Otomatis (kode atau SKU sama)",
     "tabs": {
@@ -1282,7 +1282,8 @@
       "stock": "Stok"
     },
     "row": {
-      "checkId": "Cek ID",
+      "checkId": "Cek ID aktif",
+      "checkIdOff": "Cek ID nonaktif",
       "products": "{{formatted}} produk",
       "disabled": "Tidak dipakai untuk routing",
       "voucher": "Voucher"
@@ -1313,6 +1314,8 @@
       "game": "Game",
       "products": "Produk di supplier",
       "checkId": "Cek ID di supplier",
+      "checkIdOn": "Aktif",
+      "checkIdOff": "Nonaktif",
       "lastSeen": "Terakhir terlihat",
       "mappedBy": "Dipetakan oleh",
       "tieTitle": "Hubungkan ke game",

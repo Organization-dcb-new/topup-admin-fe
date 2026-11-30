@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { BadgeCheck, Check, CircleCheck, Copy, EyeOff, Gamepad2, Globe, Ticket, Wrench, type LucideIcon } from 'lucide-react'
+import { BadgeCheck, BadgeX, Check, CircleCheck, Copy, EyeOff, Gamepad2, Globe, Ticket, Wrench, type LucideIcon } from 'lucide-react'
 import toast from 'react-hot-toast'
 
 import { Segmented } from '@/components/ui/segmented'
@@ -45,15 +45,16 @@ const STATUS_CHIP: Record<GameStatus, { className: string; icon: LucideIcon }> =
 }
 
 /**
- * The game's status and its flags as small chips: ID check, a voucher game, and the country of a
- * game sold outside Indonesia.
+ * The game's status and its flags as small chips: the ID check, on or off (it follows the
+ * supplier category's check_id), a voucher game, and the country of a game sold outside Indonesia.
  */
 export function GameStatusChips({ game, flagsOnly, className }: GameStatusChipsProps) {
   const { t, i18n } = useTranslation('common')
   const status = gameStatus(game)
   const voucher = game.variant === 'VOUCHER'
   const region = game.region && game.region !== HOME_REGION ? game.region : null
-  if (flagsOnly && !game.is_check_id && !voucher && !region) return null
+  const checkIdKnown = game.is_check_id !== undefined
+  if (flagsOnly && !checkIdKnown && !voucher && !region) return null
   const chip = STATUS_CHIP[status]
   return (
     <div className={cn('flex flex-wrap items-center gap-1.5', className)}>
@@ -63,10 +64,13 @@ export function GameStatusChips({ game, flagsOnly, className }: GameStatusChipsP
           {t(`gamePage.status.${status}`)}
         </span>
       )}
-      {game.is_check_id && (
-        <span className={cn(gameChipClass, 'bg-brand-purple/10 text-brand-purple')}>
-          <BadgeCheck className='size-3' aria-hidden />
-          {t('gamePage.status.checkId')}
+      {checkIdKnown && (
+        <span
+          className={cn(gameChipClass, game.is_check_id ? 'bg-brand-purple/10 text-brand-purple' : 'bg-slate-100 text-slate-500')}
+          title={t('gamePage.status.checkIdHint')}
+        >
+          {game.is_check_id ? <BadgeCheck className='size-3' aria-hidden /> : <BadgeX className='size-3' aria-hidden />}
+          {t(game.is_check_id ? 'gamePage.status.checkId' : 'gamePage.status.checkIdOff')}
         </span>
       )}
       {voucher && (
