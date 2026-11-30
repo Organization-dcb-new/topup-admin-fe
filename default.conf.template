@@ -99,8 +99,8 @@ server {
         proxy_http_version 1.1;
         proxy_set_header Connection "";
 
-        # Image uploads are up to 2 MB in the panel (5 MB at the backend); nginx's default is 1 MB.
-        client_max_body_size 5m;
+        # Image uploads are up to 5 MB (6 MB request at the backend, room for the multipart framing); nginx's default is 1 MB.
+        client_max_body_size 6m;
     }
 
     location /assets/ {
