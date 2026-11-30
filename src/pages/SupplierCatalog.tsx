@@ -348,7 +348,11 @@ function BrandList({ brands, showRegion, dimmed, busy, onOpen }: ListProps & { b
                       </span>
                     )}
                     {brand.variant === 'VOUCHER' && <span className='text-amber-700'>{t('supplierCatalogPage.row.voucher')}</span>}
-                    {brand.check_id_enabled && <span className='text-cyan-700'>{t('supplierCatalogPage.row.checkId')}</span>}
+                    {brand.check_id_enabled ? (
+                      <span className='text-cyan-700'>{t('supplierCatalogPage.row.checkId')}</span>
+                    ) : (
+                      <span className='text-slate-400'>{t('supplierCatalogPage.row.checkIdOff')}</span>
+                    )}
                     <span className='tabular-nums lg:hidden'>
                       · {t('supplierCatalogPage.row.products', { count: brand.product_count, formatted: brand.product_count.toLocaleString(i18n.resolvedLanguage) })}
                     </span>

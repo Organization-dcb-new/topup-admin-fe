@@ -108,7 +108,7 @@ function BrandDetail({ brandId, onClose, onShowProducts }: { brandId: string; on
           <span className='tabular-nums'>{brand.product_count.toLocaleString(i18n.resolvedLanguage)}</span>
         </InfoItem>
         <InfoItem label={t('supplierCatalogPage.brand.checkId')}>
-          {brand.check_id_enabled ? t('supplierCatalogPage.yes') : t('supplierCatalogPage.no')}
+          {brand.check_id_enabled ? t('supplierCatalogPage.brand.checkIdOn') : t('supplierCatalogPage.brand.checkIdOff')}
         </InfoItem>
         <InfoItem label={t('supplierCatalogPage.brand.region')}>
           {regionName(brand.region, i18n.resolvedLanguage)} <span className='font-mono text-xs text-slate-400'>{brand.region.toUpperCase()}</span>

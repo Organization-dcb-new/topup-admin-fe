@@ -755,7 +755,9 @@
       "ACTIVE": "Active",
       "MAINTENANCE": "Maintenance",
       "HIDDEN": "Hidden",
-      "checkId": "ID check"
+      "checkId": "ID check on",
+      "checkIdOff": "ID check off",
+      "checkIdHint": "Follows the LapakGaming category's check_id; updated on every sync"
     },
     "toasts": {
       "created": "Game added",
@@ -1253,8 +1255,6 @@
     "noMatchTitle": "Nothing matches",
     "noMatchBody": "Change or clear the filters to see more.",
     "never": "Never",
-    "yes": "Yes",
-    "no": "No",
     "close": "Close",
     "autoMapped": "Automatically (same code or SKU)",
     "tabs": {
@@ -1307,7 +1307,8 @@
       "stock": "Stock"
     },
     "row": {
-      "checkId": "ID check",
+      "checkId": "ID check on",
+      "checkIdOff": "ID check off",
       "products_one": "{{formatted}} product",
       "products_other": "{{formatted}} products",
       "disabled": "Not used for routing",
@@ -1340,6 +1341,8 @@
       "game": "Game",
       "products": "Products at the supplier",
       "checkId": "Supplier's ID check",
+      "checkIdOn": "On",
+      "checkIdOff": "Off",
       "lastSeen": "Last seen",
       "mappedBy": "Tied by",
       "tieTitle": "Tie to a game",
