@@ -1,16 +1,24 @@
-import { useEffect, useRef } from 'react'
+import { Fragment, useEffect, useRef, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { ArrowRight, ChevronRight, RefreshCw, ShieldAlert, TriangleAlert, Truck, Webhook } from 'lucide-react'
 
 import { CallbackOutcomeChip, PaylabsStatusChip, ProviderResultChip, SupplierCodeChip } from '@/components/IntegrationLog/integration-log-parts'
 import { useProviderLogLabel } from '@/components/IntegrationLog/integration-log-meta'
-import { apiErrorMessage, useCheckProviderStatus, usePaymentCallbackLogs, useProviderOrderLogs } from '@/hooks/useIntegrationLog'
+import {
+  apiErrorMessage,
+  useCheckPaylabsStatus,
+  useCheckProviderStatus,
+  usePaymentCallbackLogs,
+  useProviderOrderLogs,
+} from '@/hooks/useIntegrationLog'
 import { formatBackendDateTime } from '@/lib/backend-datetime'
+import { formatCurrency } from '@/lib/format'
 import { cn } from '@/lib/utils'
+import type { PaylabsCheckOutcome, PaylabsOrderStatus } from '@/types/integration-log'
 import type { TransactionDetail } from '@/types/transaction'
 import { DetailField, DetailPanel, EmptyValue } from './detail-parts'
-import { OrderStatusChip, ProviderStatusChip } from './TransactionParts'
+import { OrderStatusChip, PaymentStatusChip, ProviderStatusChip } from './TransactionParts'
 
 const TRAIL_LIMIT = 10
 
@@ -19,12 +27,16 @@ interface PanelProps {
   order?: number
 }
 
-/** Every notification Paylabs sent about this transaction, newest first. */
+/** A status inquiry to Paylabs, then every notification Paylabs sent about this transaction, newest first. */
 export function TransactionPaylabsPanel({ detail, order }: PanelProps) {
   const { t } = useTranslation('common')
   const { data, isLoading, isError, refetch } = usePaymentCallbackLogs({ page: 1, limit: TRAIL_LIMIT, orderId: detail.order_id })
   const logs = data?.data ?? []
   const total = data?.meta?.total_data ?? 0
+  const check = useCheckPaylabsStatus(detail.order_id)
+  const live = check.data
+  // Payments of the old gateway are not at Paylabs.
+  const canCheck = detail.gateway !== 'redision'
 
   // A new callback is what moves the payment on; look again whenever its status changes.
   useRefetchOnChange(detail.status, refetch)
@@ -40,6 +52,29 @@ export function TransactionPaylabsPanel({ detail, order }: PanelProps) {
         ) : undefined
       }
     >
+      {canCheck && (
+        <div className='space-y-3 border-b border-slate-100 py-3'>
+          <button
+            type='button'
+            onClick={() => check.mutate()}
+            disabled={check.isPending}
+            className='inline-flex h-9 items-center gap-2 rounded-md border border-slate-200 bg-white px-3 text-sm font-medium text-slate-700 transition-colors hover:border-brand-purple/40 hover:text-brand-purple disabled:opacity-60'
+          >
+            <RefreshCw className={cn('size-4', check.isPending && 'animate-spin')} aria-hidden />
+            {check.isPending ? t('transactionDetailPage.paylabs.checking') : t('transactionDetailPage.paylabs.check')}
+          </button>
+
+          {check.isError && (
+            <div className='flex gap-2 rounded-md border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-700' role='alert'>
+              <TriangleAlert className='mt-px size-3.5 shrink-0' aria-hidden />
+              <span className='break-all'>{apiErrorMessage(check.error) ?? t('transactionDetailPage.paylabs.checkFailed')}</span>
+            </div>
+          )}
+
+          {live && !check.isPending && <PaylabsLiveAnswer live={live} />}
+        </div>
+      )}
+
       {isLoading ? (
         <TrailSkeleton />
       ) : isError ? (
@@ -72,6 +107,82 @@ export function TransactionPaylabsPanel({ detail, order }: PanelProps) {
       )}
     </DetailPanel>
   )
+}
+
+/** The note under Paylabs' answer: how it stands against the payment here, and what was done. */
+const OUTCOME_NOTE_CLASS: Record<PaylabsCheckOutcome, string> = {
+  UPDATED: 'border-emerald-200 bg-emerald-50 text-emerald-800',
+  IN_SYNC: 'border-slate-200 bg-white text-slate-700',
+  CONFLICT: 'border-amber-300 bg-amber-50 text-amber-900',
+  MISMATCH: 'border-rose-200 bg-rose-50 text-rose-800',
+  NOT_APPLIED: 'border-amber-200 bg-amber-50 text-amber-900',
+  PAYLABS_ERROR: 'border-slate-200 bg-white text-slate-700',
+}
+
+/** Paylabs' answer to a status inquiry. */
+function PaylabsLiveAnswer({ live }: { live: PaylabsOrderStatus }) {
+  const { t } = useTranslation('common')
+  const paylabsError = live.outcome === 'PAYLABS_ERROR'
+  const fee = sumAmounts(live.total_trans_fee, live.vat_fee)
+  const rows: { key: string; value: ReactNode; mono?: boolean }[] = [
+    { key: 'platformTradeNo', value: live.platform_trade_no, mono: true },
+    { key: 'amount', value: live.amount ? formatCurrency(Number(live.amount)) : '' },
+    { key: 'fee', value: fee !== null ? formatCurrency(fee) : '' },
+    { key: 'paidAt', value: live.paid_at ? formatBackendDateTime(live.paid_at) : '' },
+    { key: 'expiresAt', value: live.expires_at ? formatBackendDateTime(live.expires_at) : '' },
+    { key: 'rrn', value: live.rrn, mono: true },
+  ].filter((row) => row.value)
+  const knownOutcome = live.outcome in OUTCOME_NOTE_CLASS
+
+  return (
+    <div className='space-y-2.5 rounded-md bg-slate-50 px-3 py-2.5 text-xs text-slate-600 animate-in fade-in duration-300'>
+      <div className='flex flex-wrap items-center gap-1.5'>
+        <span className='font-display text-[10px] font-semibold uppercase tracking-[0.15em] text-slate-400'>
+          {t('transactionDetailPage.paylabs.liveAnswer')}
+        </span>
+        {paylabsError ? <SupplierCodeChip value={live.err_code} /> : <PaylabsStatusChip status={live.status} />}
+      </div>
+      {paylabsError && live.err_code_des && <p className='break-all'>{live.err_code_des}</p>}
+
+      {rows.length > 0 && (
+        <dl className='grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-1'>
+          {rows.map((row) => (
+            <Fragment key={row.key}>
+              <dt className='text-slate-400'>{t(`transactionDetailPage.paylabs.fields.${row.key}`)}</dt>
+              <dd className={cn('min-w-0 text-right text-slate-800 wrap-anywhere', row.mono && 'font-mono')}>{row.value}</dd>
+            </Fragment>
+          ))}
+        </dl>
+      )}
+
+      <div className={cn('space-y-1.5 rounded-md border px-2.5 py-2', knownOutcome ? OUTCOME_NOTE_CLASS[live.outcome] : OUTCOME_NOTE_CLASS.IN_SYNC)}>
+        <p className='leading-relaxed'>
+          {t(`transactionDetailPage.paylabs.outcome.${knownOutcome ? live.outcome : 'IN_SYNC'}`)}
+        </p>
+        <p className='flex flex-wrap items-center gap-1.5'>
+          <span className='text-[11px] opacity-80'>{t('transactionDetailPage.paylabs.paymentHere')}</span>
+          {live.payment_updated && (
+            <>
+              <PaymentStatusChip status={live.payment_status_before} />
+              <ArrowRight className='size-3 opacity-60' aria-hidden />
+            </>
+          )}
+          <PaymentStatusChip status={live.payment_status} />
+        </p>
+        {live.outcome_detail && <p className='break-all font-mono text-[11px] opacity-80'>{live.outcome_detail}</p>}
+      </div>
+
+      <p className='text-slate-400'>
+        {t('transactionDetailPage.paylabs.checkedAt', { time: formatBackendDateTime(live.checked_at, 'HH:mm:ss') })}
+      </p>
+    </div>
+  )
+}
+
+/** The sum of Paylabs' decimal strings, or null when it sent none. */
+function sumAmounts(...values: (string | undefined)[]): number | null {
+  const numbers = values.filter((v): v is string => !!v && v.trim() !== '').map(Number).filter((n) => Number.isFinite(n))
+  return numbers.length ? numbers.reduce((a, b) => a + b, 0) : null
 }
 
 /** The order at LapakGaming: its stored status, a live check, and every exchange about it. */

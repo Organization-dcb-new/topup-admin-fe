@@ -37,6 +37,7 @@ map "$request_method $uri" $pg_panel_api {
     "~^POST /api/transactions/detail/[^/]+/(retry-fulfilment|reveal)/?$" 1;
 
     "~^GET /api/payment-callback/logs(/[^/]+)?/?$" 1;
+    "~^POST /api/payment-callback/orders/[^/]+/check-status/?$" 1;
     "~^POST /api/upload/?$" 1;
     "~^GET /api/upload/download/?$" 1;
     "~^GET /api/health/?$" 1;
