@@ -2662,9 +2662,31 @@
       "paymentMethodId": "ID metode pembayaran"
     },
     "paylabs": {
-      "title": "Callback Paylabs",
+      "title": "Paylabs",
       "empty": "Belum ada callback dari Paylabs. Paylabs hanya mengirim saat pembayaran final (sukses atau gagal).",
-      "otherGateway": "Transaksi ini dibayar lewat gateway lama, jadi tidak ada callback Paylabs."
+      "otherGateway": "Transaksi ini dibayar lewat gateway lama, jadi tidak ada callback Paylabs.",
+      "check": "Cek status ke Paylabs",
+      "checking": "Mengecek…",
+      "checkFailed": "Gagal menghubungi Paylabs.",
+      "liveAnswer": "Jawaban Paylabs",
+      "paymentHere": "Status di sistem:",
+      "checkedAt": "Dicek pukul {{time}}",
+      "fields": {
+        "platformTradeNo": "No. order Paylabs",
+        "amount": "Nominal",
+        "fee": "Biaya PG (+PPN)",
+        "paidAt": "Dibayar",
+        "expiresAt": "Kedaluwarsa",
+        "rrn": "RRN"
+      },
+      "outcome": {
+        "UPDATED": "Paylabs sudah punya status final, dan status pembayaran di sistem sudah diperbarui (sama seperti saat callback Paylabs masuk).",
+        "IN_SYNC": "Sesuai dengan status di sistem. Tidak ada yang diubah.",
+        "CONFLICT": "Berbeda dengan status di sistem dan TIDAK diubah otomatis. Periksa manual: kalau Paylabs sudah lunas tapi di sini kedaluwarsa/gagal, pembeli membayar setelah batas waktu, jadi proses manual atau refund.",
+        "MISMATCH": "Nominal atau jenis pembayaran dari Paylabs tidak cocok dengan transaksi ini, jadi statusnya tidak diterapkan. Periksa di dashboard Paylabs.",
+        "NOT_APPLIED": "Status final dari Paylabs belum bisa diterapkan saat ini. Coba cek lagi sebentar lagi.",
+        "PAYLABS_ERROR": "Paylabs menjawab dengan kode error, bukan data order (misalnya orderExpired: belum dibayar dan sudah kedaluwarsa di Paylabs)."
+      }
     },
     "provider": {
       "title": "Order di LapakGaming",

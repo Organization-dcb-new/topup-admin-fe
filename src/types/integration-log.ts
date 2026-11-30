@@ -162,6 +162,41 @@ export interface ProviderOrderStatus {
   order_updated: boolean
 }
 
+/**
+ * How Paylabs' answer stands against the payment here (topup-be dto.PaylabsCheck*):
+ * UPDATED applied to a PENDING payment; IN_SYNC agrees; CONFLICT disagrees and was left alone (e.g. paid
+ * at Paylabs, EXPIRED here); MISMATCH amount or type differ, refused; NOT_APPLIED could not be applied
+ * now; PAYLABS_ERROR Paylabs answered an error code instead of the order.
+ */
+export type PaylabsCheckOutcome = 'UPDATED' | 'IN_SYNC' | 'CONFLICT' | 'MISMATCH' | 'NOT_APPLIED' | 'PAYLABS_ERROR'
+
+/** POST /payment-callback/orders/:order_id/check-status: Paylabs' answer to a status inquiry. */
+export interface PaylabsOrderStatus {
+  order_id: string
+  payment_type: string
+  merchant_trade_no: string
+  platform_trade_no: string
+  /** "0" when Paylabs answered with the order, else its error code (orderExpired, …). */
+  err_code: string
+  err_code_des?: string
+  /** 01 pending, 02 paid, 09 failed; empty with an error code. */
+  status: string
+  amount?: string
+  total_trans_fee?: string
+  vat_fee?: string
+  rrn?: string
+  created_at?: string
+  paid_at?: string
+  expires_at?: string
+  checked_at: string
+  payment_status_before: string
+  /** The payment's status after the inquiry. */
+  payment_status: string
+  payment_updated: boolean
+  outcome: PaylabsCheckOutcome
+  outcome_detail?: string
+}
+
 export interface ListResponse<T> {
   message: string
   data: T[]

@@ -7,6 +7,7 @@ import type {
   PaymentCallbackLog,
   PaymentCallbackLogDetail,
   PaymentCallbackLogFilters,
+  PaylabsOrderStatus,
   ProviderOrderLog,
   ProviderOrderLogDashboard,
   ProviderOrderLogDashboardFilters,
@@ -120,6 +121,27 @@ export const useCheckProviderStatus = (orderId: string | undefined) => {
       void queryClient.invalidateQueries({ queryKey: transactionsQueryKey })
     },
     onSettled: () => queryClient.invalidateQueries({ queryKey: ['provider-order-logs'] }),
+  })
+}
+
+/**
+ * Asks Paylabs about the order's payment (status inquiry). A final status for a payment still PENDING
+ * here is applied as Paylabs' notification would be, and a paid one is sent to the supplier, so the
+ * transaction and its supplier logs reload then.
+ */
+export const useCheckPaylabsStatus = (orderId: string | undefined) => {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: async (): Promise<PaylabsOrderStatus> => {
+      const res = await api.post(`/payment-callback/orders/${orderId}/check-status`)
+      return res.data.data
+    },
+    onSuccess: (status) => {
+      if (!status.payment_updated) return
+      void queryClient.invalidateQueries({ queryKey: ['transaction-detail'] })
+      void queryClient.invalidateQueries({ queryKey: transactionsQueryKey })
+      void queryClient.invalidateQueries({ queryKey: ['provider-order-logs'] })
+    },
   })
 }
 
