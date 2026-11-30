@@ -277,7 +277,23 @@ if ! wait_healthy; then
 fi
 
 # For a manual `docker compose` on the server: IMAGE_TAG=$(cat .deployed-tag) docker compose up -d
-printf '%s\n' "$NEW_TAG" >.deployed-tag
+# Written to a new file that is renamed over the old one, which also replaces a .deployed-tag the
+# runner can't write to (left by a `sudo` on the server), as long as it can write to DEPLOY_DIR.
+# The new version is up by now: a failure here is reported, it doesn't fail the deploy.
+write_deployed_tag() {
+  local tmp
+  tmp="$(mktemp .deployed-tag.XXXXXX)" || return 1
+  if printf '%s\n' "$NEW_TAG" >"$tmp" && chmod 0644 "$tmp" && mv -f "$tmp" .deployed-tag; then
+    return 0
+  fi
+  rm -f "$tmp"
+  return 1
+}
+if ! write_deployed_tag; then
+  echo "⚠️ Could not write $NEW_TAG to $DEPLOY_DIR/.deployed-tag (error above). $NEW_TAG is running, but"
+  echo "   a manual IMAGE_TAG=\$(cat .deployed-tag) docker compose up -d would start the tag still in that file."
+  echo "   On the server, give $(id -un) $DEPLOY_DIR and its files back: sudo chown -R $(id -un): $DEPLOY_DIR"
+fi
 
 # Whether the panel reaches the backend through its own nginx, the way every admin's request will.
 # Only reported, never a rollback: a backend that is down is not this deploy's to fix.
