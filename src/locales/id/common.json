@@ -1672,12 +1672,32 @@
       "createError": "Gagal menambah acara",
       "updateError": "Gagal memperbarui acara",
       "deleteError": "Gagal menghapus acara",
-      "gamesError": "Gagal menyimpan game"
+      "gamesError": "Gagal menyimpan game",
+      "orderSaved": "Urutan acara disimpan",
+      "gameOrderSaved": "Urutan game disimpan",
+      "orderStale": "Daftarnya berubah sejak dibuka dan sudah dimuat ulang. Atur urutannya lagi.",
+      "orderError": "Gagal menyimpan urutan"
     },
     "regions": {
       "label": "Per region:",
       "count": "{{count}} game",
       "hint": "Jumlah game yang dilihat pembeli tiap region: tiap game diganti versi region pembeli, dan game tanpa versi region itu tidak tampil."
+    },
+    "order": {
+      "showsBtn": "Urutkan acara",
+      "showsEyebrow": "// Urutan etalase",
+      "showsTitle": "Urutan acara di beranda",
+      "showsDescription": "Seret baris atau pakai tombol panah. Bagian di beranda storefront tampil dengan urutan ini; acara tersembunyi ikut diurutkan untuk saat ditampilkan nanti.",
+      "gamesBtnHint": "Atur urutan game di {{name}}",
+      "gamesEyebrow": "// Urutan game",
+      "gamesTitle": "Urutan game di {{name}}",
+      "gamesDescription": "Seret baris atau pakai tombol panah. Pembeli melihat game di acara ini dengan urutan ini; game yang ditambahkan nanti masuk paling bawah.",
+      "moveUp": "Naikkan {{name}}",
+      "moveDown": "Turunkan {{name}}",
+      "moved": "{{name}} di posisi {{position}}",
+      "cancel": "Batal",
+      "save": "Simpan urutan",
+      "saving": "Menyimpan…"
     }
   },
   "inputPage": {

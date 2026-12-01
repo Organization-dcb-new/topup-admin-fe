@@ -1711,13 +1711,33 @@
       "createError": "Couldn’t add the show",
       "updateError": "Couldn’t update the show",
       "deleteError": "Couldn’t delete the show",
-      "gamesError": "Couldn’t save the games"
+      "gamesError": "Couldn’t save the games",
+      "orderSaved": "Show order saved",
+      "gameOrderSaved": "Game order saved",
+      "orderStale": "The list changed since you opened it and has been reloaded. Order it again.",
+      "orderError": "Couldn’t save the order"
     },
     "regions": {
       "label": "Per region:",
       "count_one": "{{count}} game",
       "count_other": "{{count}} games",
       "hint": "Games buyers of each region see: each game is swapped for the buyer's region version, and games without one are left out."
+    },
+    "order": {
+      "showsBtn": "Reorder shows",
+      "showsEyebrow": "// Show order",
+      "showsTitle": "Order of shows on the home page",
+      "showsDescription": "Drag a row or use the arrows. The storefront home lists its sections in this order; hidden shows keep their place for when they are shown.",
+      "gamesBtnHint": "Order the games in {{name}}",
+      "gamesEyebrow": "// Game order",
+      "gamesTitle": "Order of games in {{name}}",
+      "gamesDescription": "Drag a row or use the arrows. Buyers see this show’s games in this order; games added later go to the bottom.",
+      "moveUp": "Move {{name}} up",
+      "moveDown": "Move {{name}} down",
+      "moved": "{{name}} is now at position {{position}}",
+      "cancel": "Cancel",
+      "save": "Save order",
+      "saving": "Saving…"
     }
   },
   "inputPage": {

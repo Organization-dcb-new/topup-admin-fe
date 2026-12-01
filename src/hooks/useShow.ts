@@ -1,3 +1,5 @@
+import { isAxiosError } from 'axios'
+
 import { api } from '@/api/axios'
 import i18n from '@/i18n'
 import type { CreateShowPayload, Show, ShowResponse, UpdateShowPayload } from '@/types/show'
@@ -81,5 +83,41 @@ export function useSetShowGames(onDone?: () => void) {
       onDone?.()
     },
     onError: () => toast.error(i18n.t('showPage.toasts.gamesError')),
+  })
+}
+
+/** A 409 means a show (or one of its games) was added or removed since the list was loaded. */
+function orderErrorKey(err: unknown) {
+  if (isAxiosError(err) && err.response?.status === 409) return 'showPage.toasts.orderStale'
+  return 'showPage.toasts.orderError'
+}
+
+/** PUT /shows/order: every show's id, in the order the storefront lists them. */
+export function useReorderShows(onDone?: () => void) {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (showIds: string[]) => api.put('/shows/order', { show_ids: showIds }),
+    onSuccess: () => {
+      toast.success(i18n.t('showPage.toasts.orderSaved'))
+      onDone?.()
+    },
+    onError: (err) => toast.error(i18n.t(orderErrorKey(err))),
+    // A stale list is reloaded too, so ordering again starts from what is there now.
+    onSettled: () => void queryClient.invalidateQueries({ queryKey: showsQueryKey }),
+  })
+}
+
+/** PUT /shows/:id/games/order: each of the show's games once, in the order the storefront lists them. */
+export function useReorderShowGames(onDone?: () => void) {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: ({ showId, gameIds }: { showId: string; gameIds: string[] }) =>
+      api.put(`/shows/${showId}/games/order`, { game_ids: gameIds }),
+    onSuccess: () => {
+      toast.success(i18n.t('showPage.toasts.gameOrderSaved'))
+      onDone?.()
+    },
+    onError: (err) => toast.error(i18n.t(orderErrorKey(err))),
+    onSettled: () => void queryClient.invalidateQueries({ queryKey: showsQueryKey }),
   })
 }
