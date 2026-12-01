@@ -17,7 +17,14 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { useCooldown } from '@/hooks/useCooldown'
 import { useLogin, useLoginForm } from '@/hooks/useLogin'
-import { getSafeRedirect, REQUIRED_2FA_PATH, useAuthUser, withRedirect } from '@/lib/auth'
+import {
+  getSafeRedirect,
+  LOGOUT_INCOMPLETE_PARAM,
+  LOGOUT_INCOMPLETE_VALUE,
+  REQUIRED_2FA_PATH,
+  useAuthUser,
+  withRedirect,
+} from '@/lib/auth'
 import { toAuthError, type AuthError } from '@/lib/auth-error'
 import { cn } from '@/lib/utils'
 import type { LoginFormValues } from '@/schemas/login'
@@ -32,6 +39,7 @@ export default function LoginPage() {
   const navigate = useNavigate()
   const [searchParams] = useSearchParams()
   const redirectTo = getSafeRedirect(searchParams.get('redirect'))
+  const logoutIncomplete = searchParams.get(LOGOUT_INCOMPLETE_PARAM) === LOGOUT_INCOMPLETE_VALUE
   const identifierId = useId()
   const passwordId = useId()
   const { isAuthenticated, isMfaRequired, isMfaSetupRequired, isLoading } = useAuthUser()
@@ -120,6 +128,8 @@ export default function LoginPage() {
           if (e.target === e.currentTarget) setShaking(false)
         }}
       >
+        {logoutIncomplete && !serverError && <AuthAlert>{t('loginPage.logoutIncomplete')}</AuthAlert>}
+
         {serverError && (
           <AuthAlert key={serverError.key + (serverError.detail ?? '')}>
             {serverError.detail ?? t(serverError.key)}

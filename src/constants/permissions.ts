@@ -50,6 +50,10 @@ export const PERM = {
 
   paymentCallbackView: 'payment_callback.view',
   providerOrderLogView: 'provider_order_log.view',
+  /** Asks Paylabs about an order's payment; it can settle the payment (pentest 2026-12-01 L1). */
+  paymentCallbackCheck: 'payment_callback.check',
+  /** Asks LapakGaming about an order; it can settle the supplier order. */
+  providerOrderLogCheck: 'provider_order_log.check',
 
   paymentCategoryView: 'payment_category.view',
   paymentCategoryCreate: 'payment_category.create',

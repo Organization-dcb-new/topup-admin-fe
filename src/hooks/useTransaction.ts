@@ -167,12 +167,13 @@ export const useRetryFulfilment = (id: string) => {
  * cache on purpose: the page holds them for as long as it is open, and every call is logged.
  */
 /** What admins did about the transaction, from the activity log (needs activity_log.view). */
+/** The newest admin actions on a transaction, oldest first; `truncated` when older ones were left out. */
 export const useTransactionAdminActivity = (id: string | undefined, enabled: boolean) =>
   useQuery({
     queryKey: ['transaction-admin-activity', id],
-    queryFn: async (): Promise<TransactionAdminAction[]> => {
+    queryFn: async (): Promise<{ actions: TransactionAdminAction[]; truncated: boolean }> => {
       const res = await api.get(`/transactions/detail/${id}/activity`)
-      return res.data.data ?? []
+      return { actions: res.data.data ?? [], truncated: res.data.meta?.truncated === true }
     },
     enabled: enabled && isTransactionId(id),
   })

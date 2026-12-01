@@ -65,7 +65,8 @@ export function TransactionHistoryPanel({ detail, order }: PanelProps) {
   const sup = detail.order?.timeline
   const events: TimelineEvent[] = []
   const { can } = usePermissions()
-  const { data: adminActions } = useTransactionAdminActivity(detail.id, can(PERM.activityLogView))
+  const { data: adminActivity } = useTransactionAdminActivity(detail.id, can(PERM.activityLogView))
+  const adminActions = adminActivity?.actions
 
   const settledByText = (by?: string) =>
     by ? t(`transactionDetailPage.history.by.${by}`, { defaultValue: by }) : t('transactionDetailPage.history.by.unknown')
@@ -209,13 +210,18 @@ export function TransactionHistoryPanel({ detail, order }: PanelProps) {
       title={t('transactionDetailPage.history.title')}
       order={order}
       footer={
-        fee > 0 ? (
-          <span>
-            {t('transactionDetailPage.history.fee', {
-              fee: formatCurrency(pay?.pg_fee ?? 0),
-              vat: formatCurrency(pay?.pg_vat ?? 0),
-              total: formatCurrency(fee),
-            })}
+        fee > 0 || adminActivity?.truncated ? (
+          <span className='flex flex-col gap-1'>
+            {adminActivity?.truncated && <span>{t('transactionDetailPage.history.adminTruncated')}</span>}
+            {fee > 0 && (
+              <span>
+                {t('transactionDetailPage.history.fee', {
+                  fee: formatCurrency(pay?.pg_fee ?? 0),
+                  vat: formatCurrency(pay?.pg_vat ?? 0),
+                  total: formatCurrency(fee),
+                })}
+              </span>
+            )}
           </span>
         ) : undefined
       }
