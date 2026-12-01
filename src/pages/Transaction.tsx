@@ -180,7 +180,7 @@ export default function TransactionPage() {
         onOpenChange={setExportOpen}
         session={exportSession}
         defaults={{ range: filters.range, status: filters.status, paymentMethodId: filters.paymentMethodId }}
-        hasUnsupportedFilters={!!(filters.search.trim() || filters.gameId || filters.priceAbove || filters.priceBelow || filters.price)}
+        hasUnsupportedFilters={!!(filters.search.trim() || filters.gameId || filters.priceAbove || filters.priceBelow || filters.price || filters.noCallback)}
       />
     </DashboardLayout>
   )

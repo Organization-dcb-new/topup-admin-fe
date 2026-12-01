@@ -6,6 +6,7 @@ import type {
   TransactionExportFilters,
   TransactionListFilters,
   TransactionReveal,
+  TransactionAdminAction,
 } from '@/types/transaction'
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { isAxiosError } from 'axios'
@@ -30,6 +31,7 @@ export const useGetTransactions = (filters: TransactionListFilters, refetchInter
     price_above: filters.priceAbove,
     price_below: filters.priceBelow,
     price: filters.price,
+    no_callback: filters.noCallback ? 'true' : undefined,
   })
 
   return useQuery({
@@ -164,6 +166,17 @@ export const useRetryFulfilment = (id: string) => {
  * The real voucher codes, buyer email, IP and game account of one transaction. Kept out of the query
  * cache on purpose: the page holds them for as long as it is open, and every call is logged.
  */
+/** What admins did about the transaction, from the activity log (needs activity_log.view). */
+export const useTransactionAdminActivity = (id: string | undefined, enabled: boolean) =>
+  useQuery({
+    queryKey: ['transaction-admin-activity', id],
+    queryFn: async (): Promise<TransactionAdminAction[]> => {
+      const res = await api.get(`/transactions/detail/${id}/activity`)
+      return res.data.data ?? []
+    },
+    enabled: enabled && isTransactionId(id),
+  })
+
 export const useRevealTransaction = (id: string) =>
   useMutation({
     mutationFn: async () => {

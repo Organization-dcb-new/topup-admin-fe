@@ -19,6 +19,10 @@ export interface Payment {
   qr_string: string;
   va_number: string;
   app_name: string;
+  /** What moved the payment out of PENDING (NOTIFICATION, STOREFRONT, STATUS_JOB, …); older backends do not send it. */
+  settled_by?: string;
+  /** Whether a Paylabs notification ever came for the payment; older backends do not send it. */
+  notified?: boolean;
   margin: number;
   /** Referral commission on this payment; only in a referral code's detail. */
   earnings?: number;
@@ -76,6 +80,8 @@ export interface TransactionListFilters {
   priceBelow?: string
   /** Amount exactly this much. */
   price?: string
+  /** Only paid Paylabs payments whose callback never came (the status query settled them). */
+  noCallback?: boolean
 }
 
 /** GET /transactions/export-csv query. */
@@ -116,6 +122,8 @@ export interface TransactionDetailOrder {
   tid: string
   /** The order's supplier timeline; older backends do not send it. */
   timeline?: OrderTimeline
+  /** The buyer's phone from checkout: masked here, in full through the reveal. */
+  customer_phone?: string
 }
 
 /** What settled a payment or a supplier order (topup-be entities.SettledBy*). */
@@ -145,6 +153,42 @@ export interface PaymentTimeline {
   payer_name?: string
   pg_fee: number
   pg_vat: number
+  /** The receipt email to the buyer: sent, or failed. */
+  receipt_emailed_at?: string
+  receipt_email_failed_at?: string
+}
+
+/**
+ * Where the buyer's money went. supplier_cost and net_profit are null until the supplier's price is
+ * known; older backends do not send any of it.
+ */
+export interface TransactionMoney {
+  paid: number
+  order_subtotal: number
+  discount: number
+  loyalty_discount: number
+  tax: number
+  order_total: number
+  /** The payment method's fee the buyer paid on top of the order. */
+  method_fee: number
+  pg_fee: number
+  pg_vat: number
+  /** What Paylabs passes on: paid − its fee − VAT. */
+  received: number
+  supplier_cost: number | null
+  net_profit: number | null
+}
+
+/** One request an admin made about the transaction (GET /transactions/detail/:id/activity). */
+export interface TransactionAdminAction {
+  /** RFC3339 in WIB. */
+  at: string
+  actor_email: string
+  method: string
+  /** The endpoint as registered, e.g. /v1/transactions/detail/:id/reveal. */
+  route: string
+  status: number
+  message?: string
 }
 
 /** One move of a payment's status. Moves recorded before 2026-12-01 may lack from_status and source. */
@@ -173,6 +217,9 @@ export interface OrderTimeline {
   refunded_at?: string
   /** The order was closed because its payment expired unpaid. */
   expired_at?: string
+  /** The voucher email to the buyer: sent, or failed. */
+  voucher_emailed_at?: string
+  voucher_email_failed_at?: string
 }
 
 /**
@@ -206,6 +253,8 @@ export interface TransactionDetail {
   timeline?: PaymentTimeline
   /** Every move of the payment's status, oldest first; older backends do not send it. */
   status_trail?: PaymentStatusChange[]
+  /** Where the buyer's money went; older backends do not send it. */
+  money?: TransactionMoney
 }
 
 /**
@@ -219,6 +268,8 @@ export interface TransactionReveal {
   meta_data: Record<string, unknown> | null
   /** The payer's name from their bank or wallet; older backends do not send it. */
   payer_name?: string
+  /** The buyer's phone from checkout; older backends do not send it. */
+  customer_phone?: string
 }
 
 /** What the list knows about a row and the detail endpoint doesn't; passed along as router state. */

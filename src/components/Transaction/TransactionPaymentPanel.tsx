@@ -3,6 +3,7 @@ import { QRCodeSVG } from 'qrcode.react'
 import { CreditCard, ExternalLink, Hourglass } from 'lucide-react'
 
 import { formatBackendDateTime } from '@/lib/backend-datetime'
+import { qrisIssuerLabel } from '@/lib/qris-issuers'
 import type { TransactionDetail } from '@/types/transaction'
 import { DetailField, DetailPanel, EmptyValue } from './detail-parts'
 import { ChannelChip, CopyValueButton, PaymentStatusChip } from './TransactionParts'
@@ -12,6 +13,7 @@ import { isAwaitingPayment, wibToIso } from './transaction-meta'
 export function TransactionPaymentPanel({ detail, order }: { detail: TransactionDetail; order?: number }) {
   const { t, i18n } = useTranslation('common')
   const guide = (i18n.language.startsWith('id') ? detail.guide?.id : detail.guide?.en)?.trim()
+  const pay = detail.timeline
 
   return (
     <DetailPanel icon={CreditCard} title={t('transactionDetailPage.payment.title')} order={order}>
@@ -57,6 +59,31 @@ export function TransactionPaymentPanel({ detail, order }: { detail: Transaction
         <DetailField label={t('transactionDetailPage.payment.createdAt')}>
           {formatBackendDateTime(wibToIso(detail.created_at), 'dd MMM yyyy, HH:mm:ss')}
         </DetailField>
+        {pay?.paid_at && (
+          <DetailField label={t('transactionDetailPage.payment.paidAt')}>
+            {formatBackendDateTime(pay.paid_at, 'dd MMM yyyy, HH:mm:ss')}
+          </DetailField>
+        )}
+        {pay?.settled_by && (
+          <DetailField label={t('transactionDetailPage.payment.settledBy')}>
+            {t(`transactionDetailPage.history.by.${pay.settled_by}`, { defaultValue: pay.settled_by })}
+          </DetailField>
+        )}
+        {pay?.payer_issuer && (
+          <DetailField label={t('transactionDetailPage.payment.issuer')} copy={pay.payer_issuer}>
+            {qrisIssuerLabel(pay.payer_issuer)}
+          </DetailField>
+        )}
+        {pay?.rrn && (
+          <DetailField label='RRN' copy={pay.rrn} mono>
+            {pay.rrn}
+          </DetailField>
+        )}
+        {pay?.nmid && (
+          <DetailField label='NMID' copy={pay.nmid} mono>
+            {pay.nmid}
+          </DetailField>
+        )}
       </dl>
       {guide && (
         <details className='group border-t border-slate-100 py-2.5'>

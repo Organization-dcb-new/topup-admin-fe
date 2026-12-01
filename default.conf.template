@@ -33,7 +33,7 @@ map "$request_method $uri" $pg_panel_api {
 
     # Transactions: checkout, check ID and the buyer's own reads live here too.
     "~^GET /api/transactions/?$" 1;
-    "~^GET /api/transactions/(export-csv|detail/[^/]+)/?$" 1;
+    "~^GET /api/transactions/(export-csv|detail/[^/]+|detail/[^/]+/activity)/?$" 1;
     "~^POST /api/transactions/detail/[^/]+/(retry-fulfilment|reveal)/?$" 1;
 
     "~^GET /api/payment-callback/logs(/[^/]+)?/?$" 1;

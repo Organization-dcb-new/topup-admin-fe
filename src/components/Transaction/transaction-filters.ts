@@ -13,6 +13,8 @@ export interface TransactionFilterState {
   priceAbove: string
   priceBelow: string
   price: string
+  /** Only paid Paylabs payments whose callback never came. */
+  noCallback: boolean
 }
 
 export const EMPTY_FILTERS: TransactionFilterState = {
@@ -24,11 +26,12 @@ export const EMPTY_FILTERS: TransactionFilterState = {
   priceAbove: '',
   priceBelow: '',
   price: '',
+  noCallback: false,
 }
 
 /** Filters tucked into the "more filters" panel; counted so the toggle can show how many are on. */
 export function advancedCount(f: TransactionFilterState) {
-  return [f.gameId, f.paymentMethodId, f.priceAbove, f.priceBelow, f.price].filter(Boolean).length
+  return [f.gameId, f.paymentMethodId, f.priceAbove, f.priceBelow, f.price, f.noCallback].filter(Boolean).length
 }
 
 export function hasAnyFilter(f: TransactionFilterState) {
@@ -55,6 +58,7 @@ export function toListQuery(f: TransactionFilterState, page: number, limit: numb
     priceAbove: f.priceAbove || undefined,
     priceBelow: f.priceBelow || undefined,
     price: f.price || undefined,
+    noCallback: f.noCallback || undefined,
     ...rangeToQuery(f.range),
   }
 }

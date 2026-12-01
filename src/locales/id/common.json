@@ -153,7 +153,9 @@
     "row": {
       "unknownGame": "Game tidak diketahui",
       "paymentNumber": "Nomor pembayaran",
-      "margin": "Margin {{value}}"
+      "margin": "Margin {{value}}",
+      "noCallback": "Tanpa callback",
+      "noCallbackHint": "Lunas lewat pengecekan status; callback Paylabs tidak pernah datang."
     },
     "stats": {
       "volume": "Volume lunas",
@@ -183,7 +185,9 @@
       "paymentMethod": "Metode pembayaran",
       "allPaymentMethods": "Semua metode pembayaran",
       "searchPaymentMethods": "Cari metode pembayaran",
-      "noOptions": "Tidak ditemukan"
+      "noOptions": "Tidak ditemukan",
+      "noCallback": "Lunas tanpa callback Paylabs",
+      "noCallbackHint": "Pembayaran yang lunas lewat pengecekan status karena callback Paylabs tidak pernah datang. Kalau banyak, cek PAYLABS_NOTIFY_URL."
     },
     "export": {
       "eyebrow": "// Ekspor",
@@ -2630,7 +2634,8 @@
       "ip": "Alamat IP",
       "noAccount": "Tidak ada data akun game yang tersimpan di pesanan ini.",
       "payerName": "Nama pembayar (bank/e-wallet)",
-      "payerNameMissing": "Belum dikirim Paylabs (hanya ada di callback-nya)"
+      "payerNameMissing": "Belum dikirim Paylabs (hanya ada di callback-nya)",
+      "phone": "No. HP"
     },
     "payment": {
       "title": "Pembayaran",
@@ -2653,6 +2658,28 @@
       "gatewayName": {
         "paylabs": "Paylabs",
         "redision": "Redision (sebelum pindah ke Paylabs)"
+      },
+      "paidAt": "Dibayar",
+      "settledBy": "Lunas lewat",
+      "issuer": "Dibayar dari"
+    },
+    "money": {
+      "title": "Rincian uang",
+      "pgFeeHint": "Biaya {{fee}} + PPN {{vat}}",
+      "noSupplierCost": "Harga LapakGaming belum tercatat untuk order ini, jadi untung bersih belum bisa dihitung.",
+      "noPgFee": "Paylabs belum melaporkan biayanya untuk pembayaran ini.",
+      "rows": {
+        "orderSubtotal": "Harga produk",
+        "discount": "Diskon",
+        "loyaltyDiscount": "Diskon loyalty",
+        "tax": "Pajak",
+        "methodFee": "Biaya metode bayar (dibayar pembeli)",
+        "paid": "Dibayar pembeli",
+        "toPay": "Harus dibayar pembeli",
+        "pgFee": "Biaya Paylabs",
+        "received": "Diterima dari Paylabs",
+        "supplierCost": "Harga LapakGaming",
+        "netProfit": "Untung bersih"
       }
     },
     "refs": {
@@ -2748,7 +2775,9 @@
       "fee": "Biaya Paylabs {{fee}} + PPN {{vat}} = {{total}}",
       "lanes": {
         "payment": "Bayar",
-        "supplier": "Supplier"
+        "supplier": "Supplier",
+        "email": "Email",
+        "admin": "Admin"
       },
       "spans": {
         "toPay": "Checkout → dibayar",
@@ -2771,7 +2800,11 @@
         "refunded": "Order direfund LapakGaming",
         "orderExpired": "Order ditutup (pembayaran kedaluwarsa)",
         "supplierLastChecked": "Cek Order Status LapakGaming terakhir",
-        "statusChange": "Status pembayaran berubah"
+        "statusChange": "Status pembayaran berubah",
+        "receiptEmailed": "Email bukti bayar terkirim ke pembeli",
+        "receiptEmailFailed": "Email bukti bayar GAGAL terkirim",
+        "voucherEmailed": "Email voucher terkirim ke pembeli",
+        "voucherEmailFailed": "Email voucher GAGAL terkirim"
       },
       "facts": {
         "method": "Metode",
@@ -2780,7 +2813,8 @@
         "answer": "Jawaban",
         "attempts": "Dikirim",
         "times": "{{count}} kali",
-        "issuer": "Issuer"
+        "issuer": "Issuer",
+        "failed": "Gagal"
       },
       "by": {
         "NOTIFICATION": "callback Paylabs",
@@ -2791,6 +2825,12 @@
         "CALLBACK": "callback LapakGaming",
         "RECOVERY_JOB": "job pemulihan (PROCESSING macet)",
         "unknown": "tidak tercatat (data lama)"
+      },
+      "admin": {
+        "reveal": "Membuka data pembeli (Reveal)",
+        "retry": "Mengirim ulang order ke supplier",
+        "paylabsCheck": "Cek status ke Paylabs",
+        "supplierCheck": "Cek status ke LapakGaming"
       }
     },
     "provider": {

@@ -153,7 +153,9 @@
     "row": {
       "unknownGame": "Unknown game",
       "paymentNumber": "Payment number",
-      "margin": "Margin {{value}}"
+      "margin": "Margin {{value}}",
+      "noCallback": "No callback",
+      "noCallbackHint": "Settled by a status check; Paylabs' callback never came."
     },
     "stats": {
       "volume": "Paid volume",
@@ -183,7 +185,9 @@
       "paymentMethod": "Payment method",
       "allPaymentMethods": "All payment methods",
       "searchPaymentMethods": "Search payment methods",
-      "noOptions": "Nothing found"
+      "noOptions": "Nothing found",
+      "noCallback": "Paid without a Paylabs callback",
+      "noCallbackHint": "Payments settled by a status check because Paylabs' callback never came. If there are many, check PAYLABS_NOTIFY_URL."
     },
     "export": {
       "eyebrow": "// Export",
@@ -2689,7 +2693,8 @@
       "ip": "IP address",
       "noAccount": "No game account details were saved with this order.",
       "payerName": "Payer's name (bank/e-wallet)",
-      "payerNameMissing": "Not sent by Paylabs yet (only its callback has it)"
+      "payerNameMissing": "Not sent by Paylabs yet (only its callback has it)",
+      "phone": "Phone"
     },
     "payment": {
       "title": "Payment",
@@ -2712,6 +2717,28 @@
       "gatewayName": {
         "paylabs": "Paylabs",
         "redision": "Redision (before the move to Paylabs)"
+      },
+      "paidAt": "Paid",
+      "settledBy": "Settled by",
+      "issuer": "Paid from"
+    },
+    "money": {
+      "title": "Money",
+      "pgFeeHint": "Fee {{fee}} + VAT {{vat}}",
+      "noSupplierCost": "LapakGaming's price is not recorded for this order yet, so the net profit can't be worked out.",
+      "noPgFee": "Paylabs has not reported its fee for this payment.",
+      "rows": {
+        "orderSubtotal": "Product price",
+        "discount": "Discount",
+        "loyaltyDiscount": "Loyalty discount",
+        "tax": "Tax",
+        "methodFee": "Payment method fee (paid by the buyer)",
+        "paid": "Paid by the buyer",
+        "toPay": "To be paid by the buyer",
+        "pgFee": "Paylabs fee",
+        "received": "Received from Paylabs",
+        "supplierCost": "LapakGaming price",
+        "netProfit": "Net profit"
       }
     },
     "refs": {
@@ -2807,7 +2834,9 @@
       "fee": "Paylabs fee {{fee}} + VAT {{vat}} = {{total}}",
       "lanes": {
         "payment": "Payment",
-        "supplier": "Supplier"
+        "supplier": "Supplier",
+        "email": "Email",
+        "admin": "Admin"
       },
       "spans": {
         "toPay": "Checkout → paid",
@@ -2830,7 +2859,11 @@
         "refunded": "Order refunded by LapakGaming",
         "orderExpired": "Order closed (payment expired)",
         "supplierLastChecked": "Last LapakGaming Order Status check",
-        "statusChange": "Payment status changed"
+        "statusChange": "Payment status changed",
+        "receiptEmailed": "Receipt email sent to the buyer",
+        "receiptEmailFailed": "Receipt email FAILED to send",
+        "voucherEmailed": "Voucher email sent to the buyer",
+        "voucherEmailFailed": "Voucher email FAILED to send"
       },
       "facts": {
         "method": "Method",
@@ -2840,7 +2873,8 @@
         "attempts": "Sent",
         "times_one": "{{count}} time",
         "times_other": "{{count}} times",
-        "issuer": "Issuer"
+        "issuer": "Issuer",
+        "failed": "Failed"
       },
       "by": {
         "NOTIFICATION": "Paylabs callback",
@@ -2851,6 +2885,12 @@
         "CALLBACK": "LapakGaming callback",
         "RECOVERY_JOB": "recovery job (stuck PROCESSING)",
         "unknown": "not recorded (older data)"
+      },
+      "admin": {
+        "reveal": "Revealed the buyer data",
+        "retry": "Sent the order to the supplier again",
+        "paylabsCheck": "Checked status at Paylabs",
+        "supplierCheck": "Checked status at LapakGaming"
       }
     },
     "provider": {
