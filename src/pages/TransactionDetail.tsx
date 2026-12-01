@@ -7,6 +7,7 @@ import { DashboardLayout } from '@/components/Layout/dashboard-layout'
 import { TransactionCustomerPanel, TransactionItemPanel, TransactionReferencePanel } from '@/components/Transaction/TransactionInfoPanels'
 import { TransactionPaylabsPanel, TransactionProviderPanel } from '@/components/Transaction/TransactionIntegrationPanels'
 import { TransactionFulfilmentRetry } from '@/components/Transaction/TransactionFulfilmentRetry'
+import { TransactionHistoryPanel } from '@/components/Transaction/TransactionHistoryPanel'
 import { TransactionPaymentPanel } from '@/components/Transaction/TransactionPaymentPanel'
 import type { RevealControls } from '@/components/Transaction/TransactionReveal'
 import { TransactionSummary } from '@/components/Transaction/TransactionSummary'
@@ -95,6 +96,7 @@ export default function TransactionDetailPage() {
               <div className='space-y-6'>
                 <TransactionItemPanel detail={data} row={row} order={0} reveal={reveal} />
                 <TransactionCustomerPanel detail={data} order={1} reveal={reveal} />
+                <TransactionHistoryPanel detail={data} order={2} />
                 {can(PERM.providerOrderLogView) && <TransactionProviderPanel detail={data} order={4} />}
               </div>
               <div className='space-y-6'>

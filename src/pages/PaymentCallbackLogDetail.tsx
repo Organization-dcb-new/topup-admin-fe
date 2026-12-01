@@ -128,7 +128,10 @@ export default function PaymentCallbackLogDetailPage() {
                   <CopyCodeButton code={log.id} />
                 </div>
 
-                <JsonBlock title={t('paymentCallbackLogPage.detail.body')} value={log.body_json} raw={log.body} />
+                <div className='space-y-1.5'>
+                  <JsonBlock title={t('paymentCallbackLogPage.detail.body')} value={log.body_json} raw={log.body} />
+                  <p className='text-[11px] leading-relaxed text-slate-400'>{t('paymentCallbackLogPage.detail.bodyMasked')}</p>
+                </div>
                 <JsonBlock title={t('paymentCallbackLogPage.detail.headers')} value={Object.keys(log.headers ?? {}).length ? log.headers : null} />
                 <JsonBlock
                   title={t('paymentCallbackLogPage.detail.replyBody')}

@@ -2628,7 +2628,8 @@
       "title": "Pelanggan",
       "email": "Email",
       "ip": "Alamat IP",
-      "noAccount": "Tidak ada data akun game yang tersimpan di pesanan ini."
+      "noAccount": "Tidak ada data akun game yang tersimpan di pesanan ini.",
+      "payerName": "Nama pembayar (bank/e-wallet)"
     },
     "payment": {
       "title": "Pembayaran",
@@ -2663,21 +2664,38 @@
     },
     "paylabs": {
       "title": "Paylabs",
-      "empty": "Belum ada callback dari Paylabs. Paylabs hanya mengirim saat pembayaran final (sukses atau gagal).",
+      "empty": "Belum ada callback dari Paylabs. Paylabs hanya mengirim saat pembayaran sukses atau gagal; order yang kedaluwarsa tanpa dibayar tidak pernah dikirim, jadi cek lewat tombol di atas.",
       "otherGateway": "Transaksi ini dibayar lewat gateway lama, jadi tidak ada callback Paylabs.",
       "check": "Cek status ke Paylabs",
       "checking": "Mengecek…",
       "checkFailed": "Gagal menghubungi Paylabs.",
       "liveAnswer": "Jawaban Paylabs",
+      "fullAnswer": "Lihat jawaban lengkap Paylabs",
+      "fullAnswerTitle": "Jawaban Paylabs (JSON)",
+      "fullAnswerNote": "Semua field yang dikirim Paylabs. Nama, nomor HP, dan nomor akun pembayar disembunyikan.",
       "paymentHere": "Status di sistem:",
       "checkedAt": "Dicek pukul {{time}}",
       "fields": {
+        "paymentType": "Jenis pembayaran",
+        "merchantTradeNo": "No. order merchant",
         "platformTradeNo": "No. order Paylabs",
+        "requestAmount": "Nominal diminta",
         "amount": "Nominal",
+        "transFeeRate": "Tarif biaya",
+        "transFeeAmount": "Biaya transaksi",
         "fee": "Biaya PG (+PPN)",
+        "createdAt": "Dibuat",
         "paidAt": "Dibayar",
         "expiresAt": "Kedaluwarsa",
-        "rrn": "RRN"
+        "paymentExpiresAt": "Kedaluwarsa (di sistem)",
+        "vaCode": "No. VA",
+        "paymentCode": "Kode bayar",
+        "rrn": "RRN",
+        "issuerId": "Penerbit (issuer)",
+        "nmid": "NMID",
+        "tid": "TID",
+        "storeId": "Store ID",
+        "productName": "Produk"
       },
       "outcome": {
         "UPDATED": "Paylabs sudah punya status final, dan status pembayaran di sistem sudah diperbarui (sama seperti saat callback Paylabs masuk).",
@@ -2686,6 +2704,92 @@
         "MISMATCH": "Nominal atau jenis pembayaran dari Paylabs tidak cocok dengan transaksi ini, jadi statusnya tidak diterapkan. Periksa di dashboard Paylabs.",
         "NOT_APPLIED": "Status final dari Paylabs belum bisa diterapkan saat ini. Coba cek lagi sebentar lagi.",
         "PAYLABS_ERROR": "Paylabs menjawab dengan kode error, bukan data order (misalnya orderExpired: belum dibayar dan sudah kedaluwarsa di Paylabs)."
+      },
+      "errCodes": {
+        "noauth": "Merchant tidak punya hak akses ke API ini.",
+        "InvalidAmount": "Nominal tidak sesuai.",
+        "amountSetERROR": "Format nominal tidak benar.",
+        "Conflict": "Kode request duplikat atau tidak benar.",
+        "h5orderpaid": "Pesanan H5 sudah dibayar.",
+        "h5ordervalid": "Pesanan H5 valid.",
+        "merchantInvalid": "Merchant tidak terdaftar.",
+        "merchantFreezing": "Akun merchant dibekukan.",
+        "Rejected": "Merchant tidak memberi izin untuk antarmuka ini.",
+        "orderCheckOuted": "Pesanan sudah diselesaikan.",
+        "orderExpired": "Order yang tidak dibayar sudah kedaluwarsa. Untuk kode ini Paylabs tidak mengirim data order lain.",
+        "orderInvalid": "Pesanan tidak valid: tidak dikenal untuk merchant atau environment (sandbox/production) ini.",
+        "merchantRefundNoExit": "Refund pesanan merchant tidak tersedia.",
+        "merchantRefundNoUsed": "Refund pesanan merchant diulang.",
+        "duplicateMerchantTradeNo": "Nomor order merchant duplikat.",
+        "paramInvalid": "Parameter yang dikirim tidak benar.",
+        "paymentTypeIsError": "paymentType tidak benar.",
+        "channelError": "Channel pembayaran bermasalah.",
+        "postDataEmpty": "Data POST kosong.",
+        "riskNotPass": "Tidak lolos pemeriksaan risiko.",
+        "signError": "Signature tidak benar.",
+        "storeInvalid": "Store tidak tersedia.",
+        "storeFreezing": "Akun store dibekukan.",
+        "systemError": "System error di Paylabs. Coba lagi nanti.",
+        "systemTimeout": "Waktu eksekusi di Paylabs habis. Coba lagi nanti.",
+        "timeIsnotnowDate": "startTime dan endTime tidak boleh tanggal hari ini.",
+        "timeIsError": "uploadDate tidak boleh kosong."
+      },
+      "outcomeExpired": {
+        "UPDATED": "Order kedaluwarsa tanpa dibayar di Paylabs, jadi pembayaran dan order di sistem sudah ditutup sebagai EXPIRED.",
+        "IN_SYNC": "Order kedaluwarsa tanpa dibayar di Paylabs, sama dengan status di sistem. Tidak ada yang diubah.",
+        "CONFLICT": "Paylabs bilang order kedaluwarsa TANPA dibayar, tapi di sistem sudah dibayar. Status TIDAK diubah otomatis. Cocokkan di dashboard Paylabs sebelum melakukan apa pun.",
+        "NOT_APPLIED": "Order kedaluwarsa di Paylabs, tapi pembayaran di sistem belum ditutup. Coba cek lagi sebentar lagi."
+      }
+    },
+    "history": {
+      "title": "Riwayat waktu",
+      "empty": "Belum ada waktu yang tercatat untuk transaksi ini.",
+      "fee": "Biaya Paylabs {{fee}} + PPN {{vat}} = {{total}}",
+      "lanes": {
+        "payment": "Bayar",
+        "supplier": "Supplier"
+      },
+      "spans": {
+        "toPay": "Checkout → dibayar",
+        "toDeliver": "Dibayar → selesai di supplier"
+      },
+      "events": {
+        "created": "Checkout dibuat",
+        "expiresAt": "Batas waktu bayar",
+        "firstNotified": "Callback Paylabs pertama diterima",
+        "lastNotified": "Callback Paylabs terakhir diterima",
+        "paidAt": "Dibayar pembeli (waktu Paylabs)",
+        "settled": "Status pembayaran diterapkan",
+        "lastChecked": "Cek status ke Paylabs terakhir",
+        "supplierSent": "Order dikirim ke LapakGaming",
+        "supplierAccepted": "Order diterima LapakGaming (TID)",
+        "supplierCallback": "Callback LapakGaming pertama diterima",
+        "supplierLastCallback": "Callback LapakGaming terakhir diterima",
+        "supplierSettled": "Status final LapakGaming diterapkan",
+        "completed": "Order selesai (terkirim ke pembeli)",
+        "refunded": "Order direfund LapakGaming",
+        "orderExpired": "Order ditutup (pembayaran kedaluwarsa)",
+        "supplierLastChecked": "Cek Order Status LapakGaming terakhir",
+        "statusChange": "Status pembayaran berubah"
+      },
+      "facts": {
+        "method": "Metode",
+        "status": "Status",
+        "by": "Oleh",
+        "answer": "Jawaban",
+        "attempts": "Dikirim",
+        "times": "{{count}} kali",
+        "issuer": "Issuer"
+      },
+      "by": {
+        "NOTIFICATION": "callback Paylabs",
+        "STOREFRONT": "halaman bayar pembeli",
+        "STATUS_JOB": "job otomatis",
+        "ADMIN_CHECK": "cek status admin",
+        "PLACING": "cek setelah order dikirim",
+        "CALLBACK": "callback LapakGaming",
+        "RECOVERY_JOB": "job pemulihan (PROCESSING macet)",
+        "unknown": "tidak tercatat (data lama)"
       }
     },
     "provider": {
@@ -3144,6 +3248,7 @@
       "clientIp": "IP pengirim",
       "paymentStatus": "Status transaksi sekarang",
       "body": "Body yang diterima",
+      "bodyMasked": "Nama, nomor HP, dan nomor akun pembayar disamarkan. Nama lengkap ada di detail transaksi, lewat tombol Tampilkan (tercatat).",
       "headers": "Header",
       "replyBody": "Balasan ke Paylabs",
       "noReply": "Tidak ada balasan bertanda tangan; Paylabs hanya menerima status HTTP."

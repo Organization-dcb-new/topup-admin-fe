@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { ArrowRight, ChevronRight, RefreshCw, ShieldAlert, TriangleAlert, Truck, Webhook } from 'lucide-react'
 
-import { CallbackOutcomeChip, PaylabsStatusChip, ProviderResultChip, SupplierCodeChip } from '@/components/IntegrationLog/integration-log-parts'
+import { CallbackOutcomeChip, JsonBlock, PaylabsStatusChip, ProviderResultChip, SupplierCodeChip } from '@/components/IntegrationLog/integration-log-parts'
 import { useProviderLogLabel } from '@/components/IntegrationLog/integration-log-meta'
 import {
   apiErrorMessage,
@@ -122,17 +122,41 @@ const OUTCOME_NOTE_CLASS: Record<PaylabsCheckOutcome, string> = {
 /** Paylabs' answer to a status inquiry. */
 function PaylabsLiveAnswer({ live }: { live: PaylabsOrderStatus }) {
   const { t } = useTranslation('common')
-  const paylabsError = live.outcome === 'PAYLABS_ERROR'
+  // An error code (orderExpired, orderInvalid, …) instead of the order: Paylabs then sends little else.
+  const errCode = live.err_code && live.err_code !== '0' ? live.err_code : ''
+  const errText = errCode ? t(`transactionDetailPage.paylabs.errCodes.${errCode}`, { defaultValue: '' }) : ''
+  const answer = live.paylabs_answer ?? {}
   const fee = sumAmounts(live.total_trans_fee, live.vat_fee)
+  const money = (value: string | undefined) => (value && Number.isFinite(Number(value)) ? formatCurrency(Number(value)) : '')
   const rows: { key: string; value: ReactNode; mono?: boolean }[] = [
+    { key: 'paymentType', value: live.payment_type },
+    { key: 'merchantTradeNo', value: live.merchant_trade_no, mono: true },
     { key: 'platformTradeNo', value: live.platform_trade_no, mono: true },
-    { key: 'amount', value: live.amount ? formatCurrency(Number(live.amount)) : '' },
+    { key: 'requestAmount', value: money(answerText(answer, 'requestAmount')) },
+    { key: 'amount', value: money(live.amount) },
+    { key: 'transFeeRate', value: answerText(answer, 'transFeeRate') },
+    { key: 'transFeeAmount', value: money(answerText(answer, 'transFeeAmount')) },
     { key: 'fee', value: fee !== null ? formatCurrency(fee) : '' },
+    { key: 'createdAt', value: live.created_at ? formatBackendDateTime(live.created_at) : '' },
     { key: 'paidAt', value: live.paid_at ? formatBackendDateTime(live.paid_at) : '' },
     { key: 'expiresAt', value: live.expires_at ? formatBackendDateTime(live.expires_at) : '' },
+    // Ours, from checkout: shown when Paylabs' answer carries no expiry (orderExpired).
+    { key: 'paymentExpiresAt', value: !live.expires_at && live.payment_expires_at ? formatBackendDateTime(live.payment_expires_at) : '' },
+    { key: 'vaCode', value: answerText(answer, 'vaCode'), mono: true },
+    { key: 'paymentCode', value: answerText(answer, 'paymentCode'), mono: true },
     { key: 'rrn', value: live.rrn, mono: true },
+    { key: 'issuerId', value: live.issuer_id || answerText(answer, 'issuerId') },
+    { key: 'nmid', value: live.nmid || answerText(answer, 'nmid'), mono: true },
+    { key: 'tid', value: answerText(answer, 'tid'), mono: true },
+    { key: 'storeId', value: answerText(answer, 'storeId'), mono: true },
+    { key: 'productName', value: answerText(answer, 'productName') },
   ].filter((row) => row.value)
   const knownOutcome = live.outcome in OUTCOME_NOTE_CLASS
+  const outcome = knownOutcome ? live.outcome : 'IN_SYNC'
+  const outcomeText =
+    errCode === 'orderExpired'
+      ? t(`transactionDetailPage.paylabs.outcomeExpired.${outcome}`, { defaultValue: t(`transactionDetailPage.paylabs.outcome.${outcome}`) })
+      : t(`transactionDetailPage.paylabs.outcome.${outcome}`)
 
   return (
     <div className='space-y-2.5 rounded-md bg-slate-50 px-3 py-2.5 text-xs text-slate-600 animate-in fade-in duration-300'>
@@ -140,9 +164,15 @@ function PaylabsLiveAnswer({ live }: { live: PaylabsOrderStatus }) {
         <span className='font-display text-[10px] font-semibold uppercase tracking-[0.15em] text-slate-400'>
           {t('transactionDetailPage.paylabs.liveAnswer')}
         </span>
-        {paylabsError ? <SupplierCodeChip value={live.err_code} /> : <PaylabsStatusChip status={live.status} />}
+        {errCode && <SupplierCodeChip value={errCode} />}
+        {(!errCode || live.status) && <PaylabsStatusChip status={live.status} />}
       </div>
-      {paylabsError && live.err_code_des && <p className='break-all'>{live.err_code_des}</p>}
+      {errCode && (errText || live.err_code_des) && (
+        <div className='space-y-0.5'>
+          {errText && <p className='leading-relaxed'>{errText}</p>}
+          {live.err_code_des && <p className='break-all font-mono text-[11px] text-slate-500'>{live.err_code_des}</p>}
+        </div>
+      )}
 
       {rows.length > 0 && (
         <dl className='grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-1'>
@@ -156,9 +186,7 @@ function PaylabsLiveAnswer({ live }: { live: PaylabsOrderStatus }) {
       )}
 
       <div className={cn('space-y-1.5 rounded-md border px-2.5 py-2', knownOutcome ? OUTCOME_NOTE_CLASS[live.outcome] : OUTCOME_NOTE_CLASS.IN_SYNC)}>
-        <p className='leading-relaxed'>
-          {t(`transactionDetailPage.paylabs.outcome.${knownOutcome ? live.outcome : 'IN_SYNC'}`)}
-        </p>
+        <p className='leading-relaxed'>{outcomeText}</p>
         <p className='flex flex-wrap items-center gap-1.5'>
           <span className='text-[11px] opacity-80'>{t('transactionDetailPage.paylabs.paymentHere')}</span>
           {live.payment_updated && (
@@ -172,11 +200,30 @@ function PaylabsLiveAnswer({ live }: { live: PaylabsOrderStatus }) {
         {live.outcome_detail && <p className='break-all font-mono text-[11px] opacity-80'>{live.outcome_detail}</p>}
       </div>
 
+      {live.paylabs_answer && (
+        <details className='group'>
+          <summary className='flex cursor-pointer list-none items-center gap-1 font-medium text-slate-500 hover:text-brand-purple'>
+            <ChevronRight className='size-3.5 transition-transform group-open:rotate-90' aria-hidden />
+            {t('transactionDetailPage.paylabs.fullAnswer')}
+          </summary>
+          <div className='mt-2 space-y-1.5'>
+            <JsonBlock title={t('transactionDetailPage.paylabs.fullAnswerTitle')} value={live.paylabs_answer} />
+            <p className='text-[11px] text-slate-400'>{t('transactionDetailPage.paylabs.fullAnswerNote')}</p>
+          </div>
+        </details>
+      )}
+
       <p className='text-slate-400'>
         {t('transactionDetailPage.paylabs.checkedAt', { time: formatBackendDateTime(live.checked_at, 'HH:mm:ss') })}
       </p>
     </div>
   )
+}
+
+/** A scalar field of Paylabs' answer as text; empty when it is missing or not a scalar. */
+function answerText(answer: Record<string, unknown>, key: string): string {
+  const value = answer[key]
+  return typeof value === 'string' || typeof value === 'number' ? String(value).trim() : ''
 }
 
 /** The sum of Paylabs' decimal strings, or null when it sent none. */

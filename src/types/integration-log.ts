@@ -185,6 +185,9 @@ export interface PaylabsOrderStatus {
   total_trans_fee?: string
   vat_fee?: string
   rrn?: string
+  /** The bank or wallet the buyer paid with, and the merchant's QRIS id; read from paymentMethodInfo too. */
+  issuer_id?: string
+  nmid?: string
   created_at?: string
   paid_at?: string
   expires_at?: string
@@ -195,6 +198,10 @@ export interface PaylabsOrderStatus {
   payment_updated: boolean
   outcome: PaylabsCheckOutcome
   outcome_detail?: string
+  /** The payment's expiry here, from checkout; for answers without one (orderExpired). */
+  payment_expires_at?: string
+  /** Paylabs' whole answer (every field it sent) without the payer's name, phone and account number. */
+  paylabs_answer?: Record<string, unknown>
 }
 
 export interface ListResponse<T> {

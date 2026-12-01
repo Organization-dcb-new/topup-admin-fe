@@ -99,6 +99,8 @@ export function TransactionCustomerPanel({ detail, order, reveal }: PanelProps &
   const hidden = reveal.masked && !shown
   const email = shown ? shown.customer_email : detail.order?.customer_email || detail.email
   const ip = shown ? shown.client_ip : detail.order?.ip_address
+  // The name the payer's bank or wallet reported to Paylabs (QRIS); masked until revealed.
+  const payerName = shown ? shown.payer_name : detail.timeline?.payer_name
   const fields = accountFields(shown ? shown.meta_data : detail.order?.meta_data)
 
   const footer = shown
@@ -121,6 +123,11 @@ export function TransactionCustomerPanel({ detail, order, reveal }: PanelProps &
         <DetailField label={t('transactionDetailPage.customer.email')} copy={!hidden && email ? email : undefined}>
           {email || <EmptyValue />}
         </DetailField>
+        {(payerName || detail.timeline?.payer_name) && (
+          <DetailField label={t('transactionDetailPage.customer.payerName')} copy={!hidden && payerName ? payerName : undefined}>
+            {payerName || <EmptyValue />}
+          </DetailField>
+        )}
         {fields.map((field) => (
           <DetailField key={field.key} label={humanizeKey(field.key)} copy={field.value} mono>
             {field.value}
