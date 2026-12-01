@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Clapperboard, Earth, EyeOff, Gamepad2, ListPlus, Pencil, Plus, RefreshCw, Trash2 } from 'lucide-react'
+import { ArrowUpDown, Clapperboard, Earth, EyeOff, Gamepad2, ListPlus, Pencil, Plus, RefreshCw, Trash2 } from 'lucide-react'
 
 import { AuthAlert } from '@/components/Auth/AuthPanel'
 import { Can } from '@/components/Auth/Can'
@@ -9,15 +9,23 @@ import { hudEyebrowClass, hudPrimaryButtonClass } from '@/components/Auth/hud-st
 import { DashboardLayout } from '@/components/Layout/dashboard-layout'
 import { ShowFormDialog } from '@/components/Show/ShowFormDialog'
 import { ShowGamesDialog } from '@/components/Show/ShowGamesDialog'
+import { ShowOrderDialog, type OrderItem } from '@/components/Show/ShowOrderDialog'
 import { SHOW_BADGES, type ShowBadgeKey } from '@/components/Show/show-flags'
 import { ImageDownloadButton } from '@/components/ui/image-download-button'
 import { Switch } from '@/components/ui/switch'
 import { PERM } from '@/constants/permissions'
 import { usePermissions } from '@/hooks/usePermissions'
-import { toUpdatePayload, useDeleteShow, useGetShows, useUpdateShow } from '@/hooks/useShow'
+import {
+  toUpdatePayload,
+  useDeleteShow,
+  useGetShows,
+  useReorderShowGames,
+  useReorderShows,
+  useUpdateShow,
+} from '@/hooks/useShow'
 import { HOME_REGION, regionName } from '@/lib/regions'
 import { cn } from '@/lib/utils'
-import type { Show } from '@/types/show'
+import type { Show, ShowGame } from '@/types/show'
 import { useRetained } from '@/hooks/useRetained'
 
 const iconButtonClass =
@@ -25,6 +33,7 @@ const iconButtonClass =
 
 export default function ShowPage() {
   const { t } = useTranslation('common')
+  const { can } = usePermissions()
   const { data, isLoading, isError, isFetching, refetch } = useGetShows()
   const deleteShow = useDeleteShow()
   const shows = data?.data ?? []
@@ -33,6 +42,11 @@ export default function ShowPage() {
   const [toDelete, setToDelete] = useState<Show | null>(null)
   // The confirm dialog keeps naming its target while it animates closed.
   const deleting = useRetained(toDelete)
+  const [orderingShows, setOrderingShows] = useState(false)
+  const [gameOrderTarget, setGameOrderTarget] = useState<Show | null>(null)
+  const gameOrdering = useRetained(gameOrderTarget)
+  const reorderShows = useReorderShows(() => setOrderingShows(false))
+  const reorderGames = useReorderShowGames(() => setGameOrderTarget(null))
   const visibleCount = shows.filter((s) => s.is_show).length
 
   const openCreate = () => setFormTarget('new')
@@ -46,14 +60,24 @@ export default function ShowPage() {
             <h1 className='font-display text-3xl font-bold tracking-tight text-slate-900'>{t('showPage.title')}</h1>
             <p className='max-w-2xl text-sm leading-relaxed text-slate-500'>{t('showPage.subtitle')}</p>
           </div>
-          <div className='flex shrink-0 items-center gap-3'>
+          <div className='flex shrink-0 flex-wrap items-center gap-3'>
             {data && (
               <span className='font-display text-xs font-semibold uppercase tracking-[0.15em] text-slate-400'>
                 {t('showPage.total', { visible: visibleCount, count: shows.length })}
               </span>
             )}
+            {can(PERM.showUpdate) && shows.length > 1 && (
+              <button
+                type='button'
+                onClick={() => setOrderingShows(true)}
+                className='inline-flex h-11 items-center whitespace-nowrap gap-2 border border-slate-200 bg-white px-4 font-display text-xs font-bold uppercase tracking-[0.2em] text-slate-600 hud-clip-sm transition-colors hover:border-brand-purple/40 hover:text-brand-purple focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-purple/40'
+              >
+                <ArrowUpDown className='size-4' aria-hidden />
+                {t('showPage.order.showsBtn')}
+              </button>
+            )}
             <Can permission={PERM.showCreate}>
-              <button type='button' onClick={openCreate} className={hudPrimaryButtonClass}>
+              <button type='button' onClick={openCreate} className={`${hudPrimaryButtonClass} whitespace-nowrap`}>
                 <span className='pointer-events-none absolute inset-y-0 right-0 w-1.5 bg-brand-cyan' aria-hidden />
                 <Plus className='size-4' aria-hidden />
                 {t('showPage.addBtn')}
@@ -104,6 +128,7 @@ export default function ShowPage() {
                 order={index}
                 onEdit={() => setFormTarget(show)}
                 onGames={() => setGamesTarget(show)}
+                onOrderGames={() => setGameOrderTarget(show)}
                 onDelete={() => setToDelete(show)}
               />
             ))}
@@ -117,6 +142,36 @@ export default function ShowPage() {
         show={formTarget === 'new' ? undefined : (formTarget ?? undefined)}
       />
       <ShowGamesDialog show={gamesTarget} shows={shows} onOpenChange={(open) => !open && setGamesTarget(null)} />
+      <ShowOrderDialog
+        open={orderingShows}
+        onOpenChange={setOrderingShows}
+        eyebrow={t('showPage.order.showsEyebrow')}
+        title={t('showPage.order.showsTitle')}
+        description={t('showPage.order.showsDescription')}
+        items={shows.map((show) => ({
+          id: show.id,
+          name: show.name,
+          image: show.image,
+          muted: !show.is_show,
+          note: [!show.is_show && t('showPage.hidden'), t('showPage.gameCount', { count: show.games?.length ?? 0 })]
+            .filter(Boolean)
+            .join(' · '),
+        }))}
+        icon={Clapperboard}
+        pending={reorderShows.isPending}
+        onSave={(ids) => reorderShows.mutate(ids)}
+      />
+      <ShowOrderDialog
+        open={!!gameOrderTarget}
+        onOpenChange={(open) => !open && setGameOrderTarget(null)}
+        eyebrow={t('showPage.order.gamesEyebrow')}
+        title={t('showPage.order.gamesTitle', { name: gameOrdering?.name ?? '' })}
+        description={t('showPage.order.gamesDescription')}
+        items={gameOrderItems(gameOrdering?.games ?? [], t)}
+        icon={Gamepad2}
+        pending={reorderGames.isPending}
+        onSave={(ids) => gameOrdering && reorderGames.mutate({ showId: gameOrdering.id, gameIds: ids })}
+      />
       <DangerDialog
         open={!!toDelete}
         onOpenChange={(open) => !open && setToDelete(null)}
@@ -135,15 +190,30 @@ export default function ShowPage() {
   )
 }
 
+/** A show's games as rows to order: status when not on sale, region when the show sells to several. */
+function gameOrderItems(games: ShowGame[], t: (key: string) => string): OrderItem[] {
+  const regions = new Set(games.map((g) => g.region ?? HOME_REGION))
+  return games.map((g) => ({
+    id: g.id,
+    name: g.name,
+    image: g.thumbnail_url,
+    muted: g.status === 'HIDDEN',
+    note: [g.status !== 'ACTIVE' && t(`gamePage.status.${g.status}`), regions.size > 1 && (g.region ?? HOME_REGION).toUpperCase()]
+      .filter(Boolean)
+      .join(' · '),
+  }))
+}
+
 interface ShowCardProps {
   show: Show
   order: number
   onEdit: () => void
   onGames: () => void
+  onOrderGames: () => void
   onDelete: () => void
 }
 
-function ShowCard({ show, order, onEdit, onGames, onDelete }: ShowCardProps) {
+function ShowCard({ show, order, onEdit, onGames, onOrderGames, onDelete }: ShowCardProps) {
   const { t, i18n } = useTranslation('common')
   const { can } = usePermissions()
   const canUpdate = can(PERM.showUpdate)
@@ -273,14 +343,27 @@ function ShowCard({ show, order, onEdit, onGames, onDelete }: ShowCardProps) {
                   </div>
                 </div>
                 <Can permission={PERM.showUpdate}>
-                  <button
-                    type='button'
-                    onClick={onGames}
-                    className='inline-flex h-8 shrink-0 items-center gap-1.5 px-2.5 font-display text-[11px] font-semibold uppercase tracking-[0.15em] text-brand-purple hud-clip-sm transition-colors hover:bg-brand-purple/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-purple/40'
-                  >
-                    <ListPlus className='size-3.5' aria-hidden />
-                    {t('showPage.manageGames')}
-                  </button>
+                  <div className='flex shrink-0 items-center'>
+                    {games.length > 1 && (
+                      <button
+                        type='button'
+                        onClick={onOrderGames}
+                        aria-label={t('showPage.order.gamesBtnHint', { name: show.name })}
+                        title={t('showPage.order.gamesBtnHint', { name: show.name })}
+                        className={`${iconButtonClass} hover:bg-brand-purple/10 hover:text-brand-purple focus-visible:ring-brand-purple/40`}
+                      >
+                        <ArrowUpDown className='size-4' aria-hidden />
+                      </button>
+                    )}
+                    <button
+                      type='button'
+                      onClick={onGames}
+                      className='inline-flex h-8 shrink-0 items-center gap-1.5 px-2.5 font-display text-[11px] font-semibold uppercase tracking-[0.15em] text-brand-purple hud-clip-sm transition-colors hover:bg-brand-purple/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-purple/40'
+                    >
+                      <ListPlus className='size-3.5' aria-hidden />
+                      {t('showPage.manageGames')}
+                    </button>
+                  </div>
                 </Can>
               </div>
               {regionGames.length > 1 && (
