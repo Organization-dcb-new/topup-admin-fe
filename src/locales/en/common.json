@@ -2687,7 +2687,8 @@
       "title": "Customer",
       "email": "Email",
       "ip": "IP address",
-      "noAccount": "No game account details were saved with this order."
+      "noAccount": "No game account details were saved with this order.",
+      "payerName": "Payer's name (bank/e-wallet)"
     },
     "payment": {
       "title": "Payment",
@@ -2722,21 +2723,38 @@
     },
     "paylabs": {
       "title": "Paylabs",
-      "empty": "No callback from Paylabs yet. Paylabs only sends once the payment is final (paid or failed).",
+      "empty": "No callback from Paylabs yet. Paylabs only sends one when a payment succeeds or fails; an order that expires unpaid is never sent, so check it with the button above.",
       "otherGateway": "This transaction was paid through the old gateway, so there are no Paylabs callbacks.",
       "check": "Check status at Paylabs",
       "checking": "Checking…",
       "checkFailed": "Could not reach Paylabs.",
       "liveAnswer": "Paylabs answer",
+      "fullAnswer": "Show Paylabs' full answer",
+      "fullAnswerTitle": "Paylabs answer (JSON)",
+      "fullAnswerNote": "Every field Paylabs sent. The payer's name, phone number and account number are hidden.",
       "paymentHere": "Status here:",
       "checkedAt": "Checked at {{time}}",
       "fields": {
+        "paymentType": "Payment type",
+        "merchantTradeNo": "Merchant order no.",
         "platformTradeNo": "Paylabs order no.",
+        "requestAmount": "Requested amount",
         "amount": "Amount",
+        "transFeeRate": "Fee rate",
+        "transFeeAmount": "Transaction fee",
         "fee": "PG fee (+VAT)",
+        "createdAt": "Created",
         "paidAt": "Paid",
         "expiresAt": "Expires",
-        "rrn": "RRN"
+        "paymentExpiresAt": "Expires (here)",
+        "vaCode": "VA no.",
+        "paymentCode": "Payment code",
+        "rrn": "RRN",
+        "issuerId": "Issuer",
+        "nmid": "NMID",
+        "tid": "TID",
+        "storeId": "Store ID",
+        "productName": "Product"
       },
       "outcome": {
         "UPDATED": "Paylabs had a final status, and the payment here was updated (as when the Paylabs callback arrives).",
@@ -2745,6 +2763,93 @@
         "MISMATCH": "Paylabs' amount or payment type does not match this transaction, so its status was not applied. Check the Paylabs dashboard.",
         "NOT_APPLIED": "Paylabs' final status could not be applied right now. Check again in a moment.",
         "PAYLABS_ERROR": "Paylabs answered with an error code instead of the order (e.g. orderExpired: unpaid and expired at Paylabs)."
+      },
+      "errCodes": {
+        "noauth": "The merchant has no access to this API.",
+        "InvalidAmount": "The amount does not match.",
+        "amountSetERROR": "The amount format is wrong.",
+        "Conflict": "The request code is duplicate or wrong.",
+        "h5orderpaid": "The H5 order is already paid.",
+        "h5ordervalid": "The H5 order is valid.",
+        "merchantInvalid": "The merchant is not registered.",
+        "merchantFreezing": "The merchant account is frozen.",
+        "Rejected": "The merchant has not allowed this interface.",
+        "orderCheckOuted": "The order is already completed.",
+        "orderExpired": "The unpaid order has expired. Paylabs sends no other order data with this code.",
+        "orderInvalid": "The order is not valid: unknown for this merchant or environment (sandbox/production).",
+        "merchantRefundNoExit": "The merchant order refund is not available.",
+        "merchantRefundNoUsed": "The merchant order refund was repeated.",
+        "duplicateMerchantTradeNo": "Duplicate merchant order number.",
+        "paramInvalid": "The parameters sent are wrong.",
+        "paymentTypeIsError": "The paymentType is wrong.",
+        "channelError": "The payment channel has a problem.",
+        "postDataEmpty": "The POST data is empty.",
+        "riskNotPass": "The risk check was not passed.",
+        "signError": "The signature is wrong.",
+        "storeInvalid": "The store is not available.",
+        "storeFreezing": "The store account is frozen.",
+        "systemError": "Paylabs system error. Try again later.",
+        "systemTimeout": "Paylabs ran out of execution time. Try again later.",
+        "timeIsnotnowDate": "startTime and endTime cannot be today's date.",
+        "timeIsError": "uploadDate must not be empty."
+      },
+      "outcomeExpired": {
+        "UPDATED": "The order expired unpaid at Paylabs, so the payment and order here were closed as EXPIRED.",
+        "IN_SYNC": "The order expired unpaid at Paylabs, which matches the status here. Nothing was changed.",
+        "CONFLICT": "Paylabs says the order expired UNPAID, but it is paid here. Nothing was changed. Check the Paylabs dashboard before doing anything.",
+        "NOT_APPLIED": "The order expired at Paylabs, but the payment here was not closed yet. Check again in a moment."
+      }
+    },
+    "history": {
+      "title": "Timeline",
+      "empty": "No times recorded for this transaction yet.",
+      "fee": "Paylabs fee {{fee}} + VAT {{vat}} = {{total}}",
+      "lanes": {
+        "payment": "Payment",
+        "supplier": "Supplier"
+      },
+      "spans": {
+        "toPay": "Checkout → paid",
+        "toDeliver": "Paid → done at supplier"
+      },
+      "events": {
+        "created": "Checkout created",
+        "expiresAt": "Payment deadline",
+        "firstNotified": "First Paylabs callback received",
+        "lastNotified": "Last Paylabs callback received",
+        "paidAt": "Paid by the buyer (Paylabs time)",
+        "settled": "Payment status applied",
+        "lastChecked": "Last status check at Paylabs",
+        "supplierSent": "Order sent to LapakGaming",
+        "supplierAccepted": "Order taken by LapakGaming (TID)",
+        "supplierCallback": "First LapakGaming callback received",
+        "supplierLastCallback": "Last LapakGaming callback received",
+        "supplierSettled": "LapakGaming's final status applied",
+        "completed": "Order done (delivered to the buyer)",
+        "refunded": "Order refunded by LapakGaming",
+        "orderExpired": "Order closed (payment expired)",
+        "supplierLastChecked": "Last LapakGaming Order Status check",
+        "statusChange": "Payment status changed"
+      },
+      "facts": {
+        "method": "Method",
+        "status": "Status",
+        "by": "By",
+        "answer": "Answer",
+        "attempts": "Sent",
+        "times_one": "{{count}} time",
+        "times_other": "{{count}} times",
+        "issuer": "Issuer"
+      },
+      "by": {
+        "NOTIFICATION": "Paylabs callback",
+        "STOREFRONT": "buyer's payment page",
+        "STATUS_JOB": "automatic job",
+        "ADMIN_CHECK": "admin status check",
+        "PLACING": "check after sending the order",
+        "CALLBACK": "LapakGaming callback",
+        "RECOVERY_JOB": "recovery job (stuck PROCESSING)",
+        "unknown": "not recorded (older data)"
       }
     },
     "provider": {
@@ -3207,6 +3312,7 @@
       "clientIp": "Sender IP",
       "paymentStatus": "Transaction status now",
       "body": "Body received",
+      "bodyMasked": "The payer's name, phone and account number are masked. The full name is on the transaction detail, behind Show (logged).",
       "headers": "Headers",
       "replyBody": "Reply to Paylabs",
       "noReply": "No signed reply; Paylabs only got the HTTP status."

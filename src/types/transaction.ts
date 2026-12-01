@@ -114,6 +114,65 @@ export interface TransactionDetailOrder {
   meta_data: Record<string, unknown> | null
   /** The provider's order reference. */
   tid: string
+  /** The order's supplier timeline; older backends do not send it. */
+  timeline?: OrderTimeline
+}
+
+/** What settled a payment or a supplier order (topup-be entities.SettledBy*). */
+export type SettledBy = 'NOTIFICATION' | 'STOREFRONT' | 'STATUS_JOB' | 'ADMIN_CHECK' | 'PLACING' | 'CALLBACK' | 'RECOVERY_JOB'
+
+/** A payment's timeline. Times are RFC3339 in WIB, left out until they happen. */
+export interface PaymentTimeline {
+  /** The deadline Paylabs gave at checkout. */
+  expires_at?: string
+  /** Signed Paylabs notifications for the payment, retries included. */
+  first_notified_at?: string
+  last_notified_at?: string
+  /** The last status query to Paylabs, and its answer: 01, 02, 09, an errCode, or UNREACHABLE. */
+  last_checked_at?: string
+  last_check_result?: string
+  /** When the buyer paid, as Paylabs reports it (successTime). */
+  paid_at?: string
+  /** When the payment left PENDING here, and what moved it. */
+  settled_at?: string
+  settled_by?: SettledBy | string
+  rrn?: string
+  /** Paylabs' issuerId: the bank or wallet the buyer paid a QRIS with, e.g. 93600008. */
+  payer_issuer?: string
+  /** The merchant's QRIS id (NMID) the payment went to. */
+  nmid?: string
+  /** The payer's name from their bank or wallet: masked here, in full through the reveal. */
+  payer_name?: string
+  pg_fee: number
+  pg_vat: number
+}
+
+/** One move of a payment's status. Moves recorded before 2026-12-01 may lack from_status and source. */
+export interface PaymentStatusChange {
+  from_status?: string
+  to_status: string
+  source?: SettledBy | string
+  /** RFC3339 in WIB. */
+  at: string
+}
+
+/** An order's supplier timeline. Times are RFC3339 in WIB, left out until they happen. */
+export interface OrderTimeline {
+  supplier_sent_at?: string
+  /** Times the order was sent to the supplier, admin retries included. */
+  supplier_attempts: number
+  supplier_accepted_at?: string
+  supplier_callback_at?: string
+  supplier_last_callback_at?: string
+  /** The last Order Status asked, and its status (SUCCESS, PENDING, REFUNDED), error code, or UNREACHABLE. */
+  supplier_last_checked_at?: string
+  supplier_last_check_result?: string
+  supplier_settled_at?: string
+  supplier_settled_by?: SettledBy | string
+  completed_at?: string
+  refunded_at?: string
+  /** The order was closed because its payment expired unpaid. */
+  expired_at?: string
 }
 
 /**
@@ -143,6 +202,10 @@ export interface TransactionDetail {
   guide?: PaymentGuide
   /** RFC3339 in WIB; older backends sent `yyyy-MM-dd HH:mm:ss` in WIB. */
   created_at: string
+  /** The payment's timeline; older backends do not send it. */
+  timeline?: PaymentTimeline
+  /** Every move of the payment's status, oldest first; older backends do not send it. */
+  status_trail?: PaymentStatusChange[]
 }
 
 /**
@@ -154,6 +217,8 @@ export interface TransactionReveal {
   customer_email: string
   client_ip: string
   meta_data: Record<string, unknown> | null
+  /** The payer's name from their bank or wallet; older backends do not send it. */
+  payer_name?: string
 }
 
 /** What the list knows about a row and the detail endpoint doesn't; passed along as router state. */
