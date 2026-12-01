@@ -22,6 +22,7 @@ import { PERM } from '@/constants/permissions'
 import { useDebounce } from '@/hooks/useDebounce'
 import { useGetGames, useInitGamesFromProvider } from '@/hooks/useGame'
 import { usePermissions } from '@/hooks/usePermissions'
+import { usePageActions } from '@/hooks/useUrlIntent'
 import { cn } from '@/lib/utils'
 import type { Game, GameStatus } from '@/types/game'
 
@@ -76,6 +77,10 @@ export default function GamePage() {
   const [priceTarget, setPriceTarget] = useState<Game | null>(null)
   const [syncOpen, setSyncOpen] = useState(false)
   const sync = useInitGamesFromProvider(() => setSyncOpen(false))
+  usePageActions({
+    create: { permission: PERM.gameCreate, run: () => setFormTarget('new') },
+    sync: { permission: PERM.gameSync, run: () => setSyncOpen(true) },
+  })
 
   return (
     <DashboardLayout>

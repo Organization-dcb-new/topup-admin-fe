@@ -16,6 +16,7 @@ import { formatBackendDateTime } from '@/lib/backend-datetime'
 import { cn } from '@/lib/utils'
 import type { Blog } from '@/types/blog'
 import { useRetained } from '@/hooks/useRetained'
+import { usePageActions } from '@/hooks/useUrlIntent'
 
 const PAGE_SIZE = 12
 
@@ -30,6 +31,7 @@ export default function BlogPage() {
     setEditing(target)
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
+  usePageActions({ create: { permission: PERM.blogCreate, run: () => open('new') } })
 
   return (
     <DashboardLayout>

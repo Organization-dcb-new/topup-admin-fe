@@ -18,6 +18,7 @@ import { formatCurrency } from '@/lib/format'
 import { cn } from '@/lib/utils'
 import type { CategoryProduct as CategoryProductType } from '@/types/category-product'
 import { useRetained } from '@/hooks/useRetained'
+import { usePageActions } from '@/hooks/useUrlIntent'
 
 const PAGE_SIZE = 30
 /** Products listed on a card before it collapses into "+N more". */
@@ -62,6 +63,7 @@ export default function CategoryProduct() {
   }, [categories])
 
   const openCreate = () => setFormTarget('new')
+  usePageActions({ create: { permission: PERM.categoryProductCreate, run: openCreate } })
 
   return (
     <DashboardLayout>

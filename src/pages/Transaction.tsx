@@ -17,7 +17,8 @@ import { EMPTY_FILTERS, hasAnyFilter, toListQuery, type TransactionFilterState }
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { PERM } from '@/constants/permissions'
 import { useDebounce } from '@/hooks/useDebounce'
-import { useGetTransactions } from '@/hooks/useTransaction'
+import { TRANSACTION_SEARCH_PARAM, useGetTransactions } from '@/hooks/useTransaction'
+import { usePageActions } from '@/hooks/useUrlIntent'
 import { cn } from '@/lib/utils'
 
 const PAGE_SIZE = 20
@@ -64,6 +65,11 @@ export default function TransactionPage() {
     setExportSession((n) => n + 1)
     setExportOpen(true)
   }
+  // The command palette's "see all results" lands here with the term in `?search=`.
+  usePageActions(
+    { export: { permission: PERM.transactionExport, run: openExport } },
+    { [TRANSACTION_SEARCH_PARAM]: (search) => change({ search }) }
+  )
 
   return (
     <DashboardLayout>

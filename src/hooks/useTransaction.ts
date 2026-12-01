@@ -14,6 +14,9 @@ import toast from 'react-hot-toast'
 
 export const transactionsQueryKey = ['transactions'] as const
 
+/** Fills the transactions page's search once, e.g. from the command palette's "see all". */
+export const TRANSACTION_SEARCH_PARAM = 'search'
+
 function pickNonEmpty(params: Record<string, string | number | undefined>) {
   return Object.fromEntries(Object.entries(params).filter(([, v]) => v !== undefined && v !== ''))
 }

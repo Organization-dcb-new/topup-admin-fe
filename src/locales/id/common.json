@@ -71,7 +71,9 @@
       "productCallbackLog": "Log callback produk",
       "roles": "Role & akses",
       "paylabsCallbacks": "Callback Paylabs",
-      "providerOrderLogs": "Log order supplier"
+      "providerOrderLogs": "Log order supplier",
+      "productUpdateLog": "Log update produk",
+      "activityLog": "Log aktivitas"
     },
     "changePassword": "Ganti password"
   },
@@ -3438,6 +3440,52 @@
       "newSameAsCurrent": "Pilih kata sandi yang berbeda dari yang sekarang.",
       "confirmRequired": "Ulangi kata sandi baru.",
       "confirmMismatch": "Kata sandi tidak sama."
+    }
+  },
+  "commandPalette": {
+    "trigger": "Cari…",
+    "triggerAria": "Cari halaman, aksi, dan data",
+    "title": "Pencarian",
+    "description": "Buka halaman, jalankan aksi cepat, atau cari transaksi, pelanggan, dan game.",
+    "placeholder": "Cari halaman, aksi, transaksi, pelanggan, game…",
+    "placeholderMenusOnly": "Cari halaman dan aksi…",
+    "groups": {
+      "recent": "Terakhir dibuka",
+      "pages": "Halaman",
+      "actions": "Aksi cepat",
+      "account": "Akun"
+    },
+    "actions": {
+      "createGame": "Tambah game",
+      "syncGames": "Sinkron game dari supplier",
+      "createCategoryProduct": "Tambah kategori produk",
+      "createPaymentMethod": "Tambah metode pembayaran",
+      "createPaymentCategory": "Tambah kategori pembayaran",
+      "createBanner": "Tambah banner",
+      "createAnnouncement": "Tambah pengumuman",
+      "createShow": "Tambah acara",
+      "createBlog": "Tulis artikel",
+      "createMaintenance": "Jadwalkan pemeliharaan",
+      "createReferral": "Tambah kode referral",
+      "createAdmin": "Tambah pengguna",
+      "createRole": "Buat role",
+      "exportTransactions": "Ekspor transaksi (CSV)",
+      "switchLanguage": "Switch to English",
+      "changePassword": "Ganti kata sandi",
+      "logout": "Keluar"
+    },
+    "seeAll": "Lihat semua hasil di {{page}}",
+    "inactive": "Nonaktif",
+    "searching": "Mencari di {{targets}}…",
+    "searchError": "Gagal mencari di {{targets}}. Coba lagi sebentar lagi.",
+    "minChars": "Ketik minimal {{count}} karakter untuk mencari juga di {{targets}}.",
+    "empty": "Tidak ada yang cocok dengan “{{query}}”",
+    "emptyHint": "Coba kata lain, nomor pembayaran, email, atau nama game.",
+    "emptyHintMenusOnly": "Coba kata lain, misalnya nama halaman.",
+    "hints": {
+      "navigate": "Pindah",
+      "open": "Buka",
+      "close": "Tutup"
     }
   }
 }

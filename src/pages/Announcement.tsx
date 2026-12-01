@@ -21,6 +21,7 @@ import { formatMaintenanceInstant } from '@/helpers/maintenance-datetime'
 import { isAnnouncementGone, useDeleteAnnouncement, useGetAnnouncements } from '@/hooks/useAnnouncement'
 import { useNow } from '@/hooks/useNow'
 import { useRetained } from '@/hooks/useRetained'
+import { usePageActions } from '@/hooks/useUrlIntent'
 import { cn } from '@/lib/utils'
 import type { Announcement } from '@/types/announcement'
 
@@ -50,6 +51,7 @@ export default function AnnouncementPage() {
   const liveCount = entries.filter((e) => e.status === 'live').length
 
   const openCreate = () => setFormTarget('new')
+  usePageActions({ create: { permission: PERM.announcementCreate, run: openCreate } })
 
   return (
     <DashboardLayout>
