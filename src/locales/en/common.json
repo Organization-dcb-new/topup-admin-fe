@@ -2688,7 +2688,8 @@
       "email": "Email",
       "ip": "IP address",
       "noAccount": "No game account details were saved with this order.",
-      "payerName": "Payer's name (bank/e-wallet)"
+      "payerName": "Payer's name (bank/e-wallet)",
+      "payerNameMissing": "Not sent by Paylabs yet (only its callback has it)"
     },
     "payment": {
       "title": "Payment",
