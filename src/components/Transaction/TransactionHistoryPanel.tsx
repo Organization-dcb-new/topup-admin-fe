@@ -2,8 +2,12 @@ import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { History } from 'lucide-react'
 
+import { PERM } from '@/constants/permissions'
+import { usePermissions } from '@/hooks/usePermissions'
+import { useTransactionAdminActivity } from '@/hooks/useTransaction'
 import { formatBackendDateTime, parseBackendDate } from '@/lib/backend-datetime'
 import { formatCurrency } from '@/lib/format'
+import { qrisIssuerLabel } from '@/lib/qris-issuers'
 import { cn } from '@/lib/utils'
 import type { TransactionDetail } from '@/types/transaction'
 import { DetailPanel } from './detail-parts'
@@ -14,7 +18,7 @@ interface PanelProps {
   order?: number
 }
 
-type Lane = 'payment' | 'supplier'
+type Lane = 'payment' | 'supplier' | 'email' | 'admin'
 type Tone = 'neutral' | 'success' | 'danger' | 'warn'
 
 interface TimelineEvent {
@@ -39,7 +43,17 @@ const DOT_TONE: Record<Tone, string> = {
 const LANE_TONE: Record<Lane, string> = {
   payment: 'text-brand-purple',
   supplier: 'text-sky-600',
+  email: 'text-teal-600',
+  admin: 'text-slate-500',
 }
+
+/** Admin routes about a transaction, by the end of the route the activity log keeps. */
+const ADMIN_ACTIONS: [suffix: string, key: string][] = [
+  ['/transactions/detail/:id/reveal', 'reveal'],
+  ['/transactions/detail/:id/retry-fulfilment', 'retry'],
+  ['/payment-callback/orders/:order_id/check-status', 'paylabsCheck'],
+  ['/provider-order-logs/orders/:order_id/check-status', 'supplierCheck'],
+]
 
 /**
  * Every time kept for the transaction, in order: checkout, Paylabs' callbacks and status checks, the
@@ -50,6 +64,8 @@ export function TransactionHistoryPanel({ detail, order }: PanelProps) {
   const pay = detail.timeline
   const sup = detail.order?.timeline
   const events: TimelineEvent[] = []
+  const { can } = usePermissions()
+  const { data: adminActions } = useTransactionAdminActivity(detail.id, can(PERM.activityLogView))
 
   const settledByText = (by?: string) =>
     by ? t(`transactionDetailPage.history.by.${by}`, { defaultValue: by }) : t('transactionDetailPage.history.by.unknown')
@@ -78,7 +94,7 @@ export function TransactionHistoryPanel({ detail, order }: PanelProps) {
       'payment',
       pay.paid_at,
       'success',
-      fact(t('transactionDetailPage.history.facts.issuer'), pay.payer_issuer, true),
+      fact(t('transactionDetailPage.history.facts.issuer'), qrisIssuerLabel(pay.payer_issuer)),
       fact('RRN', pay.rrn, true),
       fact('NMID', pay.nmid, true)
     )
@@ -111,6 +127,36 @@ export function TransactionHistoryPanel({ detail, order }: PanelProps) {
       )
     }
   })
+
+  // Emails to the buyer.
+  add('receiptEmailed', 'email', pay?.receipt_emailed_at, 'success')
+  add('receiptEmailFailed', 'email', pay?.receipt_email_failed_at, 'danger')
+  add('voucherEmailed', 'email', sup?.voucher_emailed_at, 'success')
+  add('voucherEmailFailed', 'email', sup?.voucher_email_failed_at, 'danger')
+
+  // What admins did about the transaction (needs activity_log.view).
+  for (const [index, action] of (adminActions ?? []).entries()) {
+    const known = ADMIN_ACTIONS.find(([suffix]) => action.route.endsWith(suffix))?.[1]
+    const before = events.length
+    add(
+      `admin-${index}`,
+      'admin',
+      action.at,
+      action.status >= 400 ? 'danger' : 'neutral',
+      fact(t('transactionDetailPage.history.facts.by'), action.actor_email),
+      action.status >= 400 ? fact(t('transactionDetailPage.history.facts.failed'), `HTTP ${action.status}`, true) : null
+    )
+    const event = events[before]
+    if (event) {
+      event.title = known ? (
+        t(`transactionDetailPage.history.admin.${known}`)
+      ) : (
+        <span className='font-mono text-xs'>
+          {action.method} {action.route}
+        </span>
+      )
+    }
+  }
 
   // Order at the supplier (LapakGaming)
   if (sup) {

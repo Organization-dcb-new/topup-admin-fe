@@ -112,6 +112,18 @@ export function TransactionFilterBar({ value, onChange, onReset, advancedOpen, o
                 placeholder={t('transactionPage.filters.amountExactShort')}
               />
             </div>
+            <label className='flex cursor-pointer items-start gap-2.5 rounded-md border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-700 transition-colors hover:border-brand-purple/40 sm:col-span-2 lg:col-span-3'>
+              <input
+                type='checkbox'
+                checked={value.noCallback}
+                onChange={(e) => onChange({ noCallback: e.target.checked })}
+                className='mt-0.5 size-4 accent-brand-purple'
+              />
+              <span className='min-w-0'>
+                <span className='font-medium'>{t('transactionPage.filters.noCallback')}</span>
+                <span className='mt-0.5 block text-xs leading-relaxed text-slate-500'>{t('transactionPage.filters.noCallbackHint')}</span>
+              </span>
+            </label>
           </div>
         )}
 

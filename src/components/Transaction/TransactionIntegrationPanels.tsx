@@ -14,6 +14,7 @@ import {
 } from '@/hooks/useIntegrationLog'
 import { formatBackendDateTime } from '@/lib/backend-datetime'
 import { formatCurrency } from '@/lib/format'
+import { qrisIssuerLabel } from '@/lib/qris-issuers'
 import { cn } from '@/lib/utils'
 import type { PaylabsCheckOutcome, PaylabsOrderStatus } from '@/types/integration-log'
 import type { TransactionDetail } from '@/types/transaction'
@@ -145,7 +146,7 @@ function PaylabsLiveAnswer({ live }: { live: PaylabsOrderStatus }) {
     { key: 'vaCode', value: answerText(answer, 'vaCode'), mono: true },
     { key: 'paymentCode', value: answerText(answer, 'paymentCode'), mono: true },
     { key: 'rrn', value: live.rrn, mono: true },
-    { key: 'issuerId', value: live.issuer_id || answerText(answer, 'issuerId') },
+    { key: 'issuerId', value: qrisIssuerLabel(live.issuer_id || answerText(answer, 'issuerId')) },
     { key: 'nmid', value: live.nmid || answerText(answer, 'nmid'), mono: true },
     { key: 'tid', value: answerText(answer, 'tid'), mono: true },
     { key: 'storeId', value: answerText(answer, 'storeId'), mono: true },

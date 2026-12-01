@@ -89,6 +89,14 @@ function TransactionRow({ row, order }: { row: Payment; order: number }) {
 
         <div className='col-span-2 flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 lg:col-span-1 lg:flex-col lg:items-start lg:gap-1'>
           <ChannelChip channel={row.payment_channel} />
+          {row.notified === false && !!row.settled_by && row.status !== 'PENDING' && (
+            <span
+              title={t('transactionPage.row.noCallbackHint')}
+              className='inline-flex items-center rounded bg-amber-50 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-amber-700'
+            >
+              {t('transactionPage.row.noCallback')}
+            </span>
+          )}
           {row.status_provider && (
             <span className='lg:hidden'>
               <ProviderStatusChip status={row.status_provider} />

@@ -8,6 +8,7 @@ import { TransactionCustomerPanel, TransactionItemPanel, TransactionReferencePan
 import { TransactionPaylabsPanel, TransactionProviderPanel } from '@/components/Transaction/TransactionIntegrationPanels'
 import { TransactionFulfilmentRetry } from '@/components/Transaction/TransactionFulfilmentRetry'
 import { TransactionHistoryPanel } from '@/components/Transaction/TransactionHistoryPanel'
+import { TransactionMoneyPanel } from '@/components/Transaction/TransactionMoneyPanel'
 import { TransactionPaymentPanel } from '@/components/Transaction/TransactionPaymentPanel'
 import type { RevealControls } from '@/components/Transaction/TransactionReveal'
 import { TransactionSummary } from '@/components/Transaction/TransactionSummary'
@@ -101,6 +102,7 @@ export default function TransactionDetailPage() {
               </div>
               <div className='space-y-6'>
                 <TransactionPaymentPanel detail={data} order={2} />
+                <TransactionMoneyPanel detail={data} order={3} />
                 <TransactionReferencePanel detail={data} order={3} />
                 {can(PERM.paymentCallbackView) && <TransactionPaylabsPanel detail={data} order={5} />}
               </div>

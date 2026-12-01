@@ -42,19 +42,24 @@ export function TransactionTimeline({ detail }: { detail: TransactionDetail }) {
       title: t('transactionDetailPage.timeline.payment'),
       state: payment,
       chip: <PaymentStatusChip status={detail.status} />,
-      hint: isKnownPaymentStatus(detail.status) ? t(`transactionDetailPage.timeline.paymentHint.${detail.status}`) : '',
+      hint: joinHints(
+        isKnownPaymentStatus(detail.status) ? t(`transactionDetailPage.timeline.paymentHint.${detail.status}`) : '',
+        stamp(detail.timeline?.paid_at ?? (payment === 'failed' ? detail.timeline?.settled_at : undefined))
+      ),
     },
     {
       key: 'fulfilment',
       title: t('transactionDetailPage.timeline.fulfilment'),
       state: fulfilment,
       chip: fulfilment === 'upcoming' ? undefined : <OrderStatusChip status={orderStatus} />,
-      hint:
+      hint: joinHints(
         fulfilment === 'upcoming'
           ? t(payment === 'failed' ? 'transactionDetailPage.timeline.fulfilmentHint.skipped' : 'transactionDetailPage.timeline.fulfilmentHint.waiting')
           : isKnownOrderStatus(orderStatus)
             ? t(`transactionDetailPage.timeline.fulfilmentHint.${orderStatus}`)
             : '',
+        stamp(detail.order?.timeline?.completed_at ?? detail.order?.timeline?.refunded_at)
+      ),
     },
   ]
 
@@ -103,4 +108,13 @@ function StepNode({ state }: { state: StepState }) {
       {state === 'upcoming' && <span className='size-2 rounded-full border-2 border-current' />}
     </span>
   )
+}
+
+/** A step's time as the hint ends it: 01 Dec, 08:59:40. */
+function stamp(raw?: string): string {
+  return raw ? formatBackendDateTime(raw, 'dd MMM, HH:mm:ss') : ''
+}
+
+function joinHints(...parts: string[]): string {
+  return parts.filter(Boolean).join(' · ')
 }
