@@ -2629,7 +2629,8 @@
       "email": "Email",
       "ip": "Alamat IP",
       "noAccount": "Tidak ada data akun game yang tersimpan di pesanan ini.",
-      "payerName": "Nama pembayar (bank/e-wallet)"
+      "payerName": "Nama pembayar (bank/e-wallet)",
+      "payerNameMissing": "Belum dikirim Paylabs (hanya ada di callback-nya)"
     },
     "payment": {
       "title": "Pembayaran",

@@ -123,9 +123,9 @@ export function TransactionCustomerPanel({ detail, order, reveal }: PanelProps &
         <DetailField label={t('transactionDetailPage.customer.email')} copy={!hidden && email ? email : undefined}>
           {email || <EmptyValue />}
         </DetailField>
-        {(payerName || detail.timeline?.payer_name) && (
+        {(payerName || detail.timeline?.payer_name || (detail.gateway === 'paylabs' && (detail.status === 'PAID' || detail.status === 'REFUNDED'))) && (
           <DetailField label={t('transactionDetailPage.customer.payerName')} copy={!hidden && payerName ? payerName : undefined}>
-            {payerName || <EmptyValue />}
+            {payerName || <span className='text-xs italic text-slate-400'>{t('transactionDetailPage.customer.payerNameMissing')}</span>}
           </DetailField>
         )}
         {fields.map((field) => (
