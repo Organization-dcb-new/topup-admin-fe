@@ -8,8 +8,9 @@ import brandMark from '@/assets/brand/pakargaming-mark.webp'
 import { ChangePasswordDialog } from '@/components/Auth/ChangePasswordDialog'
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
-import { authStorage, LOGOUT_INCOMPLETE_PARAM, LOGOUT_INCOMPLETE_VALUE, useAuthUser } from '@/lib/auth'
+import { authStorage, LOGOUT_INCOMPLETE_PARAM, LOGOUT_INCOMPLETE_VALUE } from '@/lib/auth'
 import { cn } from '@/lib/utils'
+import { useSignedInAdmin } from './signed-in-admin'
 
 const ROLE_BADGE: Record<string, string> = {
   dev: 'bg-cyan-50 text-cyan-700',
@@ -20,13 +21,11 @@ const ROLE_BADGE: Record<string, string> = {
 /** Avatar button in the navbar: who is signed in, a 2FA reminder, password change and log out. */
 export function UserMenu() {
   const { t } = useTranslation('common')
-  const { user, role } = useAuthUser()
+  const { user, name, email, roleKey, roleLabel } = useSignedInAdmin()
   const [open, setOpen] = useState(false)
   const [confirmLogout, setConfirmLogout] = useState(false)
   const [changePassword, setChangePassword] = useState(false)
 
-  const name: string = user?.username || user?.email?.split('@')[0] || 'Admin'
-  const roleKey: string = role ?? 'admin'
   // NOC can't open the 2FA page, so only remind roles that can act on it.
   const needs2fa = roleKey !== 'noc' && user?.two_factor_enabled === false
 
@@ -137,8 +136,8 @@ export function UserMenu() {
         open={confirmLogout}
         onOpenChange={setConfirmLogout}
         name={name}
-        email={user?.email}
-        roleLabel={t(`sidebar.roles.${roleKey}`, { defaultValue: roleKey })}
+        email={email}
+        roleLabel={roleLabel}
       />
     </>
   )
@@ -155,7 +154,8 @@ interface LogoutDialogProps {
 /** Fade-out before the reload, so leaving reads as a transition into the login page. */
 const LEAVE_FADE_MS = 350
 
-function LogoutDialog({ open, onOpenChange, name, email, roleLabel }: LogoutDialogProps) {
+/** Also opened from the command palette. */
+export function LogoutDialog({ open, onOpenChange, name, email, roleLabel }: LogoutDialogProps) {
   const { t } = useTranslation('common')
   const [leaving, setLeaving] = useState(false)
 

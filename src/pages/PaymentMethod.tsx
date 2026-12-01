@@ -25,6 +25,7 @@ import { useGetPaymentMethodCategory } from '@/hooks/usePaymentMethodCategory'
 import { cn } from '@/lib/utils'
 import type { PaymentMethod } from '@/types/payment-method'
 import { useRetained } from '@/hooks/useRetained'
+import { usePageActions } from '@/hooks/useUrlIntent'
 
 /** Payment methods are a short list; load them all and group on the client. */
 const LIST_LIMIT = 200
@@ -74,6 +75,7 @@ export default function PaymentMethodPage() {
   }, [methods, categoryData, query])
 
   const openCreate = () => setFormTarget('new')
+  usePageActions({ create: { permission: PERM.paymentMethodCreate, run: openCreate } })
 
   return (
     <DashboardLayout>

@@ -37,6 +37,7 @@ import { useNow } from '@/hooks/useNow'
 import { cn } from '@/lib/utils'
 import type { Maintenance } from '@/types/maintenance'
 import { useRetained } from '@/hooks/useRetained'
+import { usePageActions } from '@/hooks/useUrlIntent'
 
 const iconButtonClass =
   'grid size-8 place-items-center text-slate-400 hud-clip-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset'
@@ -64,6 +65,7 @@ export default function MaintenancePage() {
   const scheduledCount = entries.filter((e) => e.status === 'scheduled').length
 
   const openCreate = () => setFormTarget('new')
+  usePageActions({ create: { permission: PERM.maintenanceCreate, run: openCreate } })
 
   return (
     <DashboardLayout>

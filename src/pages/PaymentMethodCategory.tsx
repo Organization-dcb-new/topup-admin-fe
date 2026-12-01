@@ -24,6 +24,7 @@ import { cn } from '@/lib/utils'
 import type { PaymentMethod } from '@/types/payment-method'
 import type { PaymentMethodCategory } from '@/types/payment-method-categories'
 import { useRetained } from '@/hooks/useRetained'
+import { usePageActions } from '@/hooks/useUrlIntent'
 
 const iconButtonClass =
   'grid size-8 shrink-0 place-items-center text-slate-400 hud-clip-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset'
@@ -48,6 +49,7 @@ export default function PaymentMethodCategoryPages() {
   const nextSortOrder = categories.reduce((max, c) => Math.max(max, c.sort_order), 0) + 1
 
   const openCreate = () => setFormTarget('new')
+  usePageActions({ create: { permission: PERM.paymentCategoryCreate, run: openCreate } })
 
   return (
     <DashboardLayout>

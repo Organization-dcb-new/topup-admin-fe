@@ -31,6 +31,7 @@ import { copyTextToClipboard } from '@/lib/copy-to-clipboard'
 import { cn } from '@/lib/utils'
 import type { Banner } from '@/types/banner'
 import { useRetained } from '@/hooks/useRetained'
+import { usePageActions } from '@/hooks/useUrlIntent'
 
 const iconButtonClass =
   'grid size-8 shrink-0 place-items-center text-slate-400 hud-clip-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset'
@@ -48,6 +49,7 @@ export default function BannerPage() {
   const [previewIndex, setPreviewIndex] = useState<number | null>(null)
 
   const openCreate = () => setFormTarget('new')
+  usePageActions({ create: { permission: PERM.bannerCreate, run: openCreate } })
 
   return (
     <DashboardLayout>

@@ -71,7 +71,9 @@
       "productCallbackLog": "Product callback logs",
       "roles": "Roles & access",
       "paylabsCallbacks": "Paylabs callbacks",
-      "providerOrderLogs": "Supplier order logs"
+      "providerOrderLogs": "Supplier order logs",
+      "productUpdateLog": "Product update logs",
+      "activityLog": "Activity logs"
     },
     "changePassword": "Change password"
   },
@@ -3503,6 +3505,52 @@
       "newSameAsCurrent": "Choose a password different from the current one.",
       "confirmRequired": "Repeat the new password.",
       "confirmMismatch": "The passwords don't match."
+    }
+  },
+  "commandPalette": {
+    "trigger": "Search…",
+    "triggerAria": "Search pages, actions and data",
+    "title": "Search",
+    "description": "Jump to a page, run a quick action, or find a transaction, customer or game.",
+    "placeholder": "Search pages, actions, transactions, customers, games…",
+    "placeholderMenusOnly": "Search pages and actions…",
+    "groups": {
+      "recent": "Recently opened",
+      "pages": "Pages",
+      "actions": "Quick actions",
+      "account": "Account"
+    },
+    "actions": {
+      "createGame": "Add game",
+      "syncGames": "Sync games from supplier",
+      "createCategoryProduct": "Add product category",
+      "createPaymentMethod": "Add payment method",
+      "createPaymentCategory": "Add payment category",
+      "createBanner": "Add banner",
+      "createAnnouncement": "Add announcement",
+      "createShow": "Add show",
+      "createBlog": "Write article",
+      "createMaintenance": "Schedule maintenance",
+      "createReferral": "Add referral code",
+      "createAdmin": "Add user",
+      "createRole": "Create role",
+      "exportTransactions": "Export transactions (CSV)",
+      "switchLanguage": "Switch to Bahasa Indonesia",
+      "changePassword": "Change password",
+      "logout": "Log out"
+    },
+    "seeAll": "See all results in {{page}}",
+    "inactive": "Inactive",
+    "searching": "Searching {{targets}}…",
+    "searchError": "Couldn't search {{targets}}. Try again in a moment.",
+    "minChars": "Type at least {{count}} characters to also search {{targets}}.",
+    "empty": "Nothing matches “{{query}}”",
+    "emptyHint": "Try another word, a payment number, an email or a game name.",
+    "emptyHintMenusOnly": "Try another word, e.g. a page name.",
+    "hints": {
+      "navigate": "Move",
+      "open": "Open",
+      "close": "Close"
     }
   }
 }

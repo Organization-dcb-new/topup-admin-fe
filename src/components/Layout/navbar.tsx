@@ -5,6 +5,7 @@ import { ChevronRight, PanelLeftClose, PanelLeftOpen } from 'lucide-react'
 
 import { usePermissions } from '@/hooks/usePermissions'
 import { cn } from '@/lib/utils'
+import { CommandPalette } from './command-palette'
 import { HealthStatusMenu } from './health-status-menu'
 import { LanguageSwitch } from './language-switch'
 import { findActivePath, findTrail, useSidebarCopy, visibleMenus } from './sidebar-nav'
@@ -40,6 +41,7 @@ export function Navbar({ onToggleSidebar, toggleLabel, sidebarExpanded }: Navbar
       <Breadcrumbs />
 
       <div className='ml-auto flex shrink-0 items-center gap-2'>
+        <CommandPalette />
         <TransactionStopIndicator />
         <HealthStatusMenu />
         <LanguageSwitch />

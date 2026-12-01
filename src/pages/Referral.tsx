@@ -16,6 +16,7 @@ import { useDeleteReferralCode, useGetReferralCodes } from '@/hooks/useReferral'
 import { parseBackendDate } from '@/lib/backend-datetime'
 import type { ReferralCode } from '@/types/referral'
 import { useRetained } from '@/hooks/useRetained'
+import { usePageActions } from '@/hooks/useUrlIntent'
 
 const PAGE_SIZE = 12
 
@@ -38,6 +39,7 @@ export default function ReferralPage() {
   const totalPages = meta?.total_page ?? 1
 
   const openCreate = () => setFormTarget('new')
+  usePageActions({ create: { permission: PERM.referralCreate, run: openCreate } })
 
   return (
     <DashboardLayout>

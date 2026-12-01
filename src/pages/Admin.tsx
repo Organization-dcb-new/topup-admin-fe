@@ -19,6 +19,7 @@ import { useAuthUser } from '@/lib/auth'
 import { cn } from '@/lib/utils'
 import type { AdminUser } from '@/types/admin'
 import { useRetained } from '@/hooks/useRetained'
+import { usePageActions } from '@/hooks/useUrlIntent'
 
 const PAGE_SIZE = 24
 
@@ -29,6 +30,7 @@ export default function AdminManagementPage() {
   const { deleteAdmin } = useAdminMutation()
   const { user } = useAuthUser()
   const [createOpen, setCreateOpen] = useState(false)
+  usePageActions({ create: { permission: PERM.adminCreate, run: () => setCreateOpen(true) } })
   const [roleTarget, setRoleTarget] = useState<AdminUser | null>(null)
   const [toDelete, setToDelete] = useState<AdminUser | null>(null)
   // The confirm dialog keeps naming its target while it animates closed.

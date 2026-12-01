@@ -27,6 +27,7 @@ import { HOME_REGION, regionName } from '@/lib/regions'
 import { cn } from '@/lib/utils'
 import type { Show, ShowGame } from '@/types/show'
 import { useRetained } from '@/hooks/useRetained'
+import { usePageActions } from '@/hooks/useUrlIntent'
 
 const iconButtonClass =
   'grid size-8 shrink-0 place-items-center text-slate-400 hud-clip-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset'
@@ -50,6 +51,7 @@ export default function ShowPage() {
   const visibleCount = shows.filter((s) => s.is_show).length
 
   const openCreate = () => setFormTarget('new')
+  usePageActions({ create: { permission: PERM.showCreate, run: openCreate } })
 
   return (
     <DashboardLayout>

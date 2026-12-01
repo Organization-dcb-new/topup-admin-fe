@@ -34,6 +34,15 @@ export function gameServerMessage(err: unknown) {
 
 const serverMessage = gameServerMessage
 
+/**
+ * The `search` value for GET /games/pagination. The backend pastes the search into its ORDER BY
+ * unescaped, so a quote breaks the query. `_` is LIKE's one-character wildcard: it still matches
+ * the quote in the name filter.
+ */
+export function gameSearchParam(search: string) {
+  return search.trim().replace(/'/g, '_')
+}
+
 export function useGetGames(page: number, limit: number, params: GetGamesParams = {}) {
   const { search = '', image = 'all', status, game_id } = params
   return useQuery<GamesResponse>({
@@ -44,9 +53,7 @@ export function useGetGames(page: number, limit: number, params: GetGamesParams 
           page,
           limit,
           image,
-          // The backend pastes the search into its ORDER BY unescaped, so a quote breaks the query.
-          // `_` is LIKE's one-character wildcard: it still matches the quote in the name filter.
-          ...(search.trim() && { search: search.trim().replace(/'/g, '_') }),
+          ...(search.trim() && { search: gameSearchParam(search) }),
           ...(status && { status }),
           ...(game_id && { game_id }),
         },
