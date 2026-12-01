@@ -2388,6 +2388,7 @@
     "homeButton": "Go to my pages"
   },
   "loginPage": {
+    "logoutIncomplete": "You are signed out of this browser, but the server could not revoke the session, so a copy of its token still works until it expires. If the session may have been copied, change your password after signing in again: that revokes every session of your account.",
     "eyebrow": "Secure login",
     "title": "Ready, Commander?",
     "subtitle": "Sign in to the PakarGaming admin dashboard.",
@@ -2851,6 +2852,7 @@
     "history": {
       "title": "Timeline",
       "empty": "No times recorded for this transaction yet.",
+      "adminTruncated": "Only the newest 100 admin actions are shown; older ones are on the Activity log page.",
       "fee": "Paylabs fee {{fee}} + VAT {{vat}} = {{total}}",
       "lanes": {
         "payment": "Payment",

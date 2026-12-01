@@ -21,16 +21,28 @@ export { REQUIRED_2FA_PATH }
 /** Paths that must never be used as a post-login destination. */
 const AUTH_PATHS = ['/login', '/verify-otp', REQUIRED_2FA_PATH]
 
+/**
+ * `/login?logout=incomplete`: the browser left, but the server could not sign the token itself out
+ * (Redis down), so a copy of it still works until it expires. The login page says so.
+ */
+export const LOGOUT_INCOMPLETE_PARAM = 'logout'
+export const LOGOUT_INCOMPLETE_VALUE = 'incomplete'
+
 export const authStorage = {
   getToken(): string | null {
     return null
   },
   setToken() {},
-  async clearToken(): Promise<void> {
+  /**
+   * Ends the session on the server. Resolves false when the server did not confirm: the cookie is
+   * cleared either way, but the token may still be valid elsewhere.
+   */
+  async clearToken(): Promise<boolean> {
     try {
       await api.post('/admin/logout')
+      return true
     } catch {
-      /* ignore */
+      return false
     }
   },
 }
@@ -68,10 +80,14 @@ export async function refreshAuthSession(queryClient: QueryClient): Promise<Auth
   }
 }
 
-/** Ends the server session and updates the cache, so auth pages don't redirect on a stale session. */
-export async function clearAuthSession(queryClient: QueryClient): Promise<void> {
-  await authStorage.clearToken()
+/**
+ * Ends the server session and updates the cache, so auth pages don't redirect on a stale session.
+ * Resolves false when the server did not confirm the sign-out (authStorage.clearToken).
+ */
+export async function clearAuthSession(queryClient: QueryClient): Promise<boolean> {
+  const confirmed = await authStorage.clearToken()
   queryClient.setQueryData(AUTH_ME_QUERY_KEY, SIGNED_OUT)
+  return confirmed
 }
 
 /** Accepts only in-app paths as a post-login destination, blocking open redirects such as `//evil.com`. */

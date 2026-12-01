@@ -8,7 +8,7 @@ import brandMark from '@/assets/brand/pakargaming-mark.webp'
 import { ChangePasswordDialog } from '@/components/Auth/ChangePasswordDialog'
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
-import { authStorage, useAuthUser } from '@/lib/auth'
+import { authStorage, LOGOUT_INCOMPLETE_PARAM, LOGOUT_INCOMPLETE_VALUE, useAuthUser } from '@/lib/auth'
 import { cn } from '@/lib/utils'
 
 const ROLE_BADGE: Record<string, string> = {
@@ -164,11 +164,14 @@ function LogoutDialog({ open, onOpenChange, name, email, roleLabel }: LogoutDial
     setLeaving(true)
     // The fade covers the app while the server clears the cookie; the full reload then drops
     // every cached query, so nothing from this session survives into the next sign-in.
-    await Promise.all([
+    const [confirmed] = await Promise.all([
       authStorage.clearToken(),
       new Promise((resolve) => setTimeout(resolve, LEAVE_FADE_MS)),
     ])
-    window.location.replace('/login')
+    // A sign-out the server could not confirm is said on the login page: the token may still work.
+    window.location.replace(
+      confirmed ? '/login' : `/login?${LOGOUT_INCOMPLETE_PARAM}=${LOGOUT_INCOMPLETE_VALUE}`
+    )
   }
 
   return (
