@@ -2805,9 +2805,9 @@
         "productName": "Product"
       },
       "outcome": {
-        "UPDATED": "Paylabs had a final status, and the payment here was updated (as when the Paylabs callback arrives).",
+        "UPDATED": "Paylabs had a final status, and the payment here was updated (as when the Paylabs callback arrives). A payment paid after it was closed is settled this way too.",
         "IN_SYNC": "Matches the status here. Nothing was changed.",
-        "CONFLICT": "Differs from the status here and was NOT applied. Check by hand: if Paylabs says paid but it is expired/failed here, the buyer paid after the deadline, so process it by hand or refund.",
+        "CONFLICT": "Differs from the status here and was NOT applied. Check by hand: e.g. paid here but Paylabs says unpaid or failed. (Paid at Paylabs but expired/failed here is now settled automatically as a late payment.)",
         "MISMATCH": "Paylabs' amount or payment type does not match this transaction, so its status was not applied. Check the Paylabs dashboard.",
         "NOT_APPLIED": "Paylabs' final status could not be applied right now. Check again in a moment.",
         "PAYLABS_ERROR": "Paylabs answered with an error code instead of the order (e.g. orderExpired: unpaid and expired at Paylabs)."

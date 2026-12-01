@@ -2746,9 +2746,9 @@
         "productName": "Produk"
       },
       "outcome": {
-        "UPDATED": "Paylabs sudah punya status final, dan status pembayaran di sistem sudah diperbarui (sama seperti saat callback Paylabs masuk).",
+        "UPDATED": "Paylabs sudah punya status final, dan status pembayaran di sistem sudah diperbarui (sama seperti saat callback Paylabs masuk). Pembayaran yang lunas setelah ditutup juga diproses dengan cara ini.",
         "IN_SYNC": "Sesuai dengan status di sistem. Tidak ada yang diubah.",
-        "CONFLICT": "Berbeda dengan status di sistem dan TIDAK diubah otomatis. Periksa manual: kalau Paylabs sudah lunas tapi di sini kedaluwarsa/gagal, pembeli membayar setelah batas waktu, jadi proses manual atau refund.",
+        "CONFLICT": "Berbeda dengan status di sistem dan TIDAK diubah otomatis. Periksa manual: misalnya di sistem sudah lunas tapi Paylabs bilang belum dibayar atau gagal. (Lunas di Paylabs tapi di sini kedaluwarsa/gagal kini diproses otomatis sebagai pembayaran terlambat.)",
         "MISMATCH": "Nominal atau jenis pembayaran dari Paylabs tidak cocok dengan transaksi ini, jadi statusnya tidak diterapkan. Periksa di dashboard Paylabs.",
         "NOT_APPLIED": "Status final dari Paylabs belum bisa diterapkan saat ini. Coba cek lagi sebentar lagi.",
         "PAYLABS_ERROR": "Paylabs menjawab dengan kode error, bukan data order (misalnya orderExpired: belum dibayar dan sudah kedaluwarsa di Paylabs)."

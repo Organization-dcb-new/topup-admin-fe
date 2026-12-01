@@ -12,6 +12,8 @@ import {
   usePaymentCallbackLogs,
   useProviderOrderLogs,
 } from '@/hooks/useIntegrationLog'
+import { PERM } from '@/constants/permissions'
+import { usePermissions } from '@/hooks/usePermissions'
 import { formatBackendDateTime } from '@/lib/backend-datetime'
 import { formatCurrency } from '@/lib/format'
 import { qrisIssuerLabel } from '@/lib/qris-issuers'
@@ -36,8 +38,10 @@ export function TransactionPaylabsPanel({ detail, order }: PanelProps) {
   const total = data?.meta?.total_data ?? 0
   const check = useCheckPaylabsStatus(detail.order_id)
   const live = check.data
-  // Payments of the old gateway are not at Paylabs.
-  const canCheck = detail.gateway !== 'redision'
+  // Payments of the old gateway are not at Paylabs; the check can settle a payment, so it has its
+  // own permission.
+  const { can } = usePermissions()
+  const canCheck = detail.gateway !== 'redision' && can(PERM.paymentCallbackCheck)
 
   // A new callback is what moves the payment on; look again whenever its status changes.
   useRefetchOnChange(detail.status, refetch)
@@ -244,6 +248,9 @@ export function TransactionProviderPanel({ detail, order }: PanelProps) {
   const logs = data?.data ?? []
   const total = data?.meta?.total_data ?? 0
   const live = check.data
+  // Asking LapakGaming can settle the order, so the check has its own permission.
+  const { can } = usePermissions()
+  const canCheck = can(PERM.providerOrderLogCheck)
 
   // The order is sent once the payment is PAID; look again whenever either status changes.
   useRefetchOnChange(`${detail.status}/${detail.order?.status ?? ''}`, refetch)
@@ -268,55 +275,57 @@ export function TransactionProviderPanel({ detail, order }: PanelProps) {
         </DetailField>
       </dl>
 
-      <div className='space-y-3 border-t border-slate-100 py-3'>
-        <button
-          type='button'
-          onClick={() => check.mutate()}
-          disabled={check.isPending}
-          className='inline-flex h-9 items-center gap-2 rounded-md border border-slate-200 bg-white px-3 text-sm font-medium text-slate-700 transition-colors hover:border-brand-purple/40 hover:text-brand-purple disabled:opacity-60'
-        >
-          <RefreshCw className={cn('size-4', check.isPending && 'animate-spin')} aria-hidden />
-          {check.isPending ? t('transactionDetailPage.provider.checking') : t('transactionDetailPage.provider.check')}
-        </button>
+      {canCheck && (
+        <div className='space-y-3 border-t border-slate-100 py-3'>
+          <button
+            type='button'
+            onClick={() => check.mutate()}
+            disabled={check.isPending}
+            className='inline-flex h-9 items-center gap-2 rounded-md border border-slate-200 bg-white px-3 text-sm font-medium text-slate-700 transition-colors hover:border-brand-purple/40 hover:text-brand-purple disabled:opacity-60'
+          >
+            <RefreshCw className={cn('size-4', check.isPending && 'animate-spin')} aria-hidden />
+            {check.isPending ? t('transactionDetailPage.provider.checking') : t('transactionDetailPage.provider.check')}
+          </button>
 
-        {check.isError && (
-          <div className='flex gap-2 rounded-md border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-700' role='alert'>
-            <TriangleAlert className='mt-px size-3.5 shrink-0' aria-hidden />
-            <span className='break-all'>{apiErrorMessage(check.error) ?? t('transactionDetailPage.provider.checkFailed')}</span>
-          </div>
-        )}
-
-        {live && !check.isPending && (
-          <div className='space-y-2 rounded-md bg-slate-50 px-3 py-2.5 text-xs text-slate-600 animate-in fade-in duration-300'>
-            <div className='flex flex-wrap items-center gap-1.5'>
-              <span className='font-display text-[10px] font-semibold uppercase tracking-[0.15em] text-slate-400'>
-                {t('transactionDetailPage.provider.liveAnswer')}
-              </span>
-              <SupplierCodeChip value={live.code} />
-              {live.status && <SupplierCodeChip value={live.status} />}
+          {check.isError && (
+            <div className='flex gap-2 rounded-md border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-700' role='alert'>
+              <TriangleAlert className='mt-px size-3.5 shrink-0' aria-hidden />
+              <span className='break-all'>{apiErrorMessage(check.error) ?? t('transactionDetailPage.provider.checkFailed')}</span>
             </div>
-            {live.code && live.code !== 'SUCCESS' && <p>{t('transactionDetailPage.provider.liveNotOk')}</p>}
-            {(live.transactions ?? []).map((tx) => (
-              <p key={tx.id || tx.product_name} className='break-all'>
-                {tx.product_name} · {tx.status}
-                {tx.voucher_code && <span className='font-mono'> · {tx.voucher_code}</span>}
-                {tx.note && <span className='text-slate-500'> · {tx.note}</span>}
+          )}
+
+          {live && !check.isPending && (
+            <div className='space-y-2 rounded-md bg-slate-50 px-3 py-2.5 text-xs text-slate-600 animate-in fade-in duration-300'>
+              <div className='flex flex-wrap items-center gap-1.5'>
+                <span className='font-display text-[10px] font-semibold uppercase tracking-[0.15em] text-slate-400'>
+                  {t('transactionDetailPage.provider.liveAnswer')}
+                </span>
+                <SupplierCodeChip value={live.code} />
+                {live.status && <SupplierCodeChip value={live.status} />}
+              </div>
+              {live.code && live.code !== 'SUCCESS' && <p>{t('transactionDetailPage.provider.liveNotOk')}</p>}
+              {(live.transactions ?? []).map((tx) => (
+                <p key={tx.id || tx.product_name} className='break-all'>
+                  {tx.product_name} · {tx.status}
+                  {tx.voucher_code && <span className='font-mono'> · {tx.voucher_code}</span>}
+                  {tx.note && <span className='text-slate-500'> · {tx.note}</span>}
+                </p>
+              ))}
+              {live.order_updated && (
+                <p className='flex flex-wrap items-center gap-1.5 font-medium text-emerald-700'>
+                  {t('transactionDetailPage.provider.orderUpdated')}
+                  <OrderStatusChip status={live.order_status} />
+                </p>
+              )}
+              <p className='text-slate-400'>
+                {t(live.order_updated ? 'transactionDetailPage.provider.checkedAtUpdated' : 'transactionDetailPage.provider.checkedAt', {
+                  time: formatBackendDateTime(live.checked_at, 'HH:mm:ss'),
+                })}
               </p>
-            ))}
-            {live.order_updated && (
-              <p className='flex flex-wrap items-center gap-1.5 font-medium text-emerald-700'>
-                {t('transactionDetailPage.provider.orderUpdated')}
-                <OrderStatusChip status={live.order_status} />
-              </p>
-            )}
-            <p className='text-slate-400'>
-              {t(live.order_updated ? 'transactionDetailPage.provider.checkedAtUpdated' : 'transactionDetailPage.provider.checkedAt', {
-                time: formatBackendDateTime(live.checked_at, 'HH:mm:ss'),
-              })}
-            </p>
-          </div>
-        )}
-      </div>
+            </div>
+          )}
+        </div>
+      )}
 
       <div className='border-t border-slate-100'>
         {isLoading ? (
