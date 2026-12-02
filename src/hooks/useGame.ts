@@ -8,7 +8,7 @@ import type {
   GameStatus,
   GameUpdateRequest,
 } from '@/types/game'
-import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { keepPreviousData, useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import toast from 'react-hot-toast'
 
 export interface GameNames {
@@ -236,6 +236,43 @@ export function useGetGameNames(enabled = true) {
   return useQuery<GameNames[]>({
     queryKey: ['game-names'],
     queryFn: fetchGameNames,
+    enabled,
+  })
+}
+
+/** Names per page when the catalogue is browsed a page at a time (1000+ games in production). */
+export const GAME_NAMES_PAGE_SIZE = 50
+
+interface GameNamesPage {
+  names: GameNames[]
+  page: number
+  total: number
+  hasNext: boolean
+}
+
+async function fetchGameNamesPage(search: string, page: number): Promise<GameNamesPage> {
+  const res = await api.get('/games/names', { params: { search: search || undefined, page, limit: GAME_NAMES_PAGE_SIZE } })
+  const raw = res.data?.data
+  const meta = res.data?.meta ?? {}
+  return {
+    names: Array.isArray(raw) ? raw : [],
+    page,
+    total: Number(meta.total_data) || 0,
+    hasNext: Boolean(meta.has_next),
+  }
+}
+
+/**
+ * The game names a page at a time, filtered by search on the server (any part of the name; names
+ * starting with it come first). Shares the 'game-names' key, so adding or renaming a game refreshes it.
+ */
+export function useGameNamesPages(search: string, enabled = true) {
+  return useInfiniteQuery({
+    queryKey: ['game-names', 'pages', search],
+    queryFn: ({ pageParam }) => fetchGameNamesPage(search, pageParam),
+    initialPageParam: 1,
+    getNextPageParam: (last) => (last.hasNext ? last.page + 1 : undefined),
+    placeholderData: keepPreviousData,
     enabled,
   })
 }

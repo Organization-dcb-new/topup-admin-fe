@@ -42,10 +42,12 @@ export type CreateShowPayload = {
   name: string
   alias: string
   image: string
+  /** The new show's line-up, saved with it in one go. */
+  game_ids?: string[]
 }
 
-/** PUT /shows/:id replaces every field, so flags travel with the details. */
-export type UpdateShowPayload = CreateShowPayload & {
+/** PUT /shows/:id replaces every field, so flags travel with the details. Its games are set apart. */
+export type UpdateShowPayload = Omit<CreateShowPayload, 'game_ids'> & {
   is_hot: boolean
   is_new: boolean
   is_popular: boolean
