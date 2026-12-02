@@ -142,6 +142,7 @@ export default function ShowPage() {
         open={formTarget !== null}
         onOpenChange={(open) => !open && setFormTarget(null)}
         show={formTarget === 'new' ? undefined : (formTarget ?? undefined)}
+        shows={shows}
       />
       <ShowGamesDialog show={gamesTarget} shows={shows} onOpenChange={(open) => !open && setGamesTarget(null)} />
       <ShowOrderDialog
