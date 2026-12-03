@@ -16,6 +16,7 @@ import { PERM } from '@/constants/permissions'
 import { usePermissions } from '@/hooks/usePermissions'
 import { formatBackendDateTime } from '@/lib/backend-datetime'
 import { formatCurrency } from '@/lib/format'
+import { gatewayLabel } from '@/lib/payment-gateways'
 import { qrisIssuerLabel } from '@/lib/qris-issuers'
 import { cn } from '@/lib/utils'
 import type { PaylabsCheckOutcome, PaylabsOrderStatus } from '@/types/integration-log'
@@ -30,9 +31,13 @@ interface PanelProps {
   order?: number
 }
 
-/** A status inquiry to Paylabs, then every notification Paylabs sent about this transaction, newest first. */
+/**
+ * A status inquiry to the payment's gateway, then every notification it sent about this transaction,
+ * newest first. The panel is named after the gateway the payment was made at.
+ */
 export function TransactionPaylabsPanel({ detail, order }: PanelProps) {
   const { t } = useTranslation('common')
+  const gateway = gatewayLabel(detail.gateway && detail.gateway !== 'redision' ? detail.gateway : 'paylabs')
   const { data, isLoading, isError, refetch } = usePaymentCallbackLogs({ page: 1, limit: TRAIL_LIMIT, orderId: detail.order_id })
   const logs = data?.data ?? []
   const total = data?.meta?.total_data ?? 0
@@ -49,7 +54,7 @@ export function TransactionPaylabsPanel({ detail, order }: PanelProps) {
   return (
     <DetailPanel
       icon={Webhook}
-      title={t('transactionDetailPage.paylabs.title')}
+      title={t('transactionDetailPage.paylabs.title', { gateway })}
       order={order}
       footer={
         total > 0 ? (
@@ -66,17 +71,17 @@ export function TransactionPaylabsPanel({ detail, order }: PanelProps) {
             className='inline-flex h-9 items-center gap-2 rounded-md border border-slate-200 bg-white px-3 text-sm font-medium text-slate-700 transition-colors hover:border-brand-purple/40 hover:text-brand-purple disabled:opacity-60'
           >
             <RefreshCw className={cn('size-4', check.isPending && 'animate-spin')} aria-hidden />
-            {check.isPending ? t('transactionDetailPage.paylabs.checking') : t('transactionDetailPage.paylabs.check')}
+            {check.isPending ? t('transactionDetailPage.paylabs.checking') : t('transactionDetailPage.paylabs.check', { gateway })}
           </button>
 
           {check.isError && (
             <div className='flex gap-2 rounded-md border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-700' role='alert'>
               <TriangleAlert className='mt-px size-3.5 shrink-0' aria-hidden />
-              <span className='break-all'>{apiErrorMessage(check.error) ?? t('transactionDetailPage.paylabs.checkFailed')}</span>
+              <span className='break-all'>{apiErrorMessage(check.error) ?? t('transactionDetailPage.paylabs.checkFailed', { gateway })}</span>
             </div>
           )}
 
-          {live && !check.isPending && <PaylabsLiveAnswer live={live} />}
+          {live && !check.isPending && <PaylabsLiveAnswer live={live} gateway={gateway} />}
         </div>
       )}
 
@@ -86,7 +91,7 @@ export function TransactionPaylabsPanel({ detail, order }: PanelProps) {
         <TrailError onRetry={() => void refetch()} />
       ) : logs.length === 0 ? (
         <p className='py-3 text-sm leading-relaxed text-slate-500'>
-          {detail.gateway === 'redision' ? t('transactionDetailPage.paylabs.otherGateway') : t('transactionDetailPage.paylabs.empty')}
+          {detail.gateway === 'redision' ? t('transactionDetailPage.paylabs.otherGateway') : t('transactionDetailPage.paylabs.empty', { gateway })}
         </p>
       ) : (
         <ul className='divide-y divide-slate-100'>
@@ -124,8 +129,8 @@ const OUTCOME_NOTE_CLASS: Record<PaylabsCheckOutcome, string> = {
   PAYLABS_ERROR: 'border-slate-200 bg-white text-slate-700',
 }
 
-/** Paylabs' answer to a status inquiry. */
-function PaylabsLiveAnswer({ live }: { live: PaylabsOrderStatus }) {
+/** The gateway's answer to a status inquiry. */
+function PaylabsLiveAnswer({ live, gateway }: { live: PaylabsOrderStatus; gateway: string }) {
   const { t } = useTranslation('common')
   // An error code (orderExpired, orderInvalid, …) instead of the order: Paylabs then sends little else.
   const errCode = live.err_code && live.err_code !== '0' ? live.err_code : ''
@@ -160,14 +165,14 @@ function PaylabsLiveAnswer({ live }: { live: PaylabsOrderStatus }) {
   const outcome = knownOutcome ? live.outcome : 'IN_SYNC'
   const outcomeText =
     errCode === 'orderExpired'
-      ? t(`transactionDetailPage.paylabs.outcomeExpired.${outcome}`, { defaultValue: t(`transactionDetailPage.paylabs.outcome.${outcome}`) })
-      : t(`transactionDetailPage.paylabs.outcome.${outcome}`)
+      ? t(`transactionDetailPage.paylabs.outcomeExpired.${outcome}`, { defaultValue: t(`transactionDetailPage.paylabs.outcome.${outcome}`, { gateway }) })
+      : t(`transactionDetailPage.paylabs.outcome.${outcome}`, { gateway })
 
   return (
     <div className='space-y-2.5 rounded-md bg-slate-50 px-3 py-2.5 text-xs text-slate-600 animate-in fade-in duration-300'>
       <div className='flex flex-wrap items-center gap-1.5'>
         <span className='font-display text-[10px] font-semibold uppercase tracking-[0.15em] text-slate-400'>
-          {t('transactionDetailPage.paylabs.liveAnswer')}
+          {t('transactionDetailPage.paylabs.liveAnswer', { gateway })}
         </span>
         {errCode && <SupplierCodeChip value={errCode} />}
         {(!errCode || live.status) && <PaylabsStatusChip status={live.status} />}
@@ -183,7 +188,7 @@ function PaylabsLiveAnswer({ live }: { live: PaylabsOrderStatus }) {
         <dl className='grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-1'>
           {rows.map((row) => (
             <Fragment key={row.key}>
-              <dt className='text-slate-400'>{t(`transactionDetailPage.paylabs.fields.${row.key}`)}</dt>
+              <dt className='text-slate-400'>{t(`transactionDetailPage.paylabs.fields.${row.key}`, { gateway })}</dt>
               <dd className={cn('min-w-0 text-right text-slate-800 wrap-anywhere', row.mono && 'font-mono')}>{row.value}</dd>
             </Fragment>
           ))}
@@ -209,11 +214,11 @@ function PaylabsLiveAnswer({ live }: { live: PaylabsOrderStatus }) {
         <details className='group'>
           <summary className='flex cursor-pointer list-none items-center gap-1 font-medium text-slate-500 hover:text-brand-purple'>
             <ChevronRight className='size-3.5 transition-transform group-open:rotate-90' aria-hidden />
-            {t('transactionDetailPage.paylabs.fullAnswer')}
+            {t('transactionDetailPage.paylabs.fullAnswer', { gateway })}
           </summary>
           <div className='mt-2 space-y-1.5'>
-            <JsonBlock title={t('transactionDetailPage.paylabs.fullAnswerTitle')} value={live.paylabs_answer} />
-            <p className='text-[11px] text-slate-400'>{t('transactionDetailPage.paylabs.fullAnswerNote')}</p>
+            <JsonBlock title={t('transactionDetailPage.paylabs.fullAnswerTitle', { gateway })} value={live.paylabs_answer} />
+            <p className='text-[11px] text-slate-400'>{t('transactionDetailPage.paylabs.fullAnswerNote', { gateway })}</p>
           </div>
         </details>
       )}

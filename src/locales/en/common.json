@@ -70,7 +70,7 @@
       "logAdmin": "Admin logs",
       "productCallbackLog": "Product callback logs",
       "roles": "Roles & access",
-      "paylabsCallbacks": "Paylabs callbacks",
+      "paylabsCallbacks": "Payment gateway callbacks",
       "providerOrderLogs": "Supplier order logs",
       "productUpdateLog": "Product update logs",
       "activityLog": "Activity logs"
@@ -157,7 +157,7 @@
       "paymentNumber": "Payment number",
       "margin": "Margin {{value}}",
       "noCallback": "No callback",
-      "noCallbackHint": "Settled by a status check; Paylabs' callback never came."
+      "noCallbackHint": "Settled by a status check; the payment gateway's callback never came."
     },
     "stats": {
       "volume": "Paid volume",
@@ -188,8 +188,8 @@
       "allPaymentMethods": "All payment methods",
       "searchPaymentMethods": "Search payment methods",
       "noOptions": "Nothing found",
-      "noCallback": "Paid without a Paylabs callback",
-      "noCallbackHint": "Payments settled by a status check because Paylabs' callback never came. If there are many, check PAYLABS_NOTIFY_URL."
+      "noCallback": "Paid without a gateway callback",
+      "noCallbackHint": "Payments settled by a status check because the payment gateway's callback never came. If there are many, check the gateway's notify URL (PAYLABS_NOTIFY_URL, ANGKASAPAY_NOTIFY_URL)."
     },
     "export": {
       "eyebrow": "// Export",
@@ -1544,6 +1544,54 @@
       "EWALLET": "E-wallet",
       "VA": "Virtual account",
       "RETAIL": "Retail outlet"
+    },
+    "gatewaysBtn": "Set the gateways of {{name}}",
+    "gateways": {
+      "eyebrow": "// Payment gateways",
+      "title": "Gateways for {{name}}",
+      "description": "New payments with this method are spread over the gateways by weight, and the buyer pays the fee of the gateway drawn. When the chosen gateway can't open a payment, checkout moves on to the next one.",
+      "loadError": "Could not load this method's gateways. Try again.",
+      "none": "No gateway offers this method yet.",
+      "defaultNote": "This method is not set up: every new payment goes through {{gateway}}. Enter weights and save to spread them.",
+      "weightedNote": "New payments are spread by the weights below. Payments already made stay with their own gateway.",
+      "gateway": "Gateway",
+      "weight": "Weight",
+      "share": "Share",
+      "active": "Active",
+      "backup": "Backup",
+      "notConfigured": "Not set up",
+      "notConfiguredHint": "This gateway's keys are not set on the server, so it takes no payment.",
+      "resting": "Resting until {{time}}",
+      "restingHint": "This gateway failed to open payments several times in a row, so it is skipped for a while. Checkout uses the other gateways.",
+      "weightOf": "Weight of {{name}}",
+      "activeOf": "Switch {{name}} on",
+      "weightInvalid": "A weight is a whole number from 0 to {{max}}.",
+      "noneTaking": "At least one active gateway that is set up needs a weight above 0.",
+      "help": "For example, weights 70 and 30 send about 70% and 30% of new payments, for the prices both gateways take. Weight 0 is a backup. A gateway's fee is either a percentage or a fixed fee; leave both empty for the method's fee. The storefront shows the highest fee of the weighted gateways; when checkout lands on a cheaper gateway, the payment page's total is lower too, and a dearer backup is charged what was shown. Leave Min/Max empty to keep the gateway default.",
+      "reset": "Back to the default",
+      "close": "Close",
+      "save": "Save weights",
+      "saved": "Method gateways saved.",
+      "saveError": "Could not save the method's gateways.",
+      "min": "Min",
+      "max": "Max",
+      "minOf": "Minimum total for {{name}}",
+      "maxOf": "Maximum total for {{name}}",
+      "limitInvalid": "Min and max are whole numbers (empty keeps the gateway default), and max is 0 (no limit) or not below min.",
+      "defaultLimit": "Default: {{range}}",
+      "rangeFrom": "{{from}} and up",
+      "split": "Split by product price",
+      "splitGap": "No gateway: the method is not offered for these totals",
+      "feePercent": "Fee %",
+      "feeFixed": "Fee Rp",
+      "feePercentOf": "Percentage fee of {{name}}",
+      "feeFixedOf": "Fixed fee of {{name}}",
+      "feeInvalid": "A fee is a number from 0 (a percentage up to 100, two decimals at most).",
+      "methodFeeHint": "No fee set: the method's fee ({{fee}}).",
+      "feeNote": "fee {{fee}}",
+      "feeBoth": "Fill in one per gateway: Fee % or Fee Rp.",
+      "shownFee": "The storefront shows a fee of {{fee}}. Buyers pay that or less, never more.",
+      "shownFeeMixed": "Because one gateway charges a percentage and another a fixed fee, the storefront adds both, so the total shown is a little above what is actually charged."
     }
   },
   "paymentCategoryPage": {
@@ -2749,7 +2797,8 @@
       "gatewayReference": "Gateway reference",
       "gatewayName": {
         "paylabs": "Paylabs",
-        "redision": "Redision (before the move to Paylabs)"
+        "redision": "Redision (before the move to Paylabs)",
+        "angkasapay": "AngkasaPay"
       },
       "paidAt": "Paid",
       "settledBy": "Settled by",
@@ -2783,22 +2832,22 @@
       "paymentMethodId": "Payment method ID"
     },
     "paylabs": {
-      "title": "Paylabs",
-      "empty": "No callback from Paylabs yet. Paylabs only sends one when a payment succeeds or fails; an order that expires unpaid is never sent, so check it with the button above.",
+      "title": "{{gateway}}",
+      "empty": "No callback from {{gateway}} yet. A callback is sent when the payment is finished; a payment that expires unpaid is usually not sent, so check it with the button above.",
       "otherGateway": "This transaction was paid through the old gateway, so there are no Paylabs callbacks.",
-      "check": "Check status at Paylabs",
+      "check": "Check status at {{gateway}}",
       "checking": "Checking…",
-      "checkFailed": "Could not reach Paylabs.",
-      "liveAnswer": "Paylabs answer",
-      "fullAnswer": "Show Paylabs' full answer",
-      "fullAnswerTitle": "Paylabs answer (JSON)",
-      "fullAnswerNote": "Every field Paylabs sent. The payer's name, phone number and account number are hidden.",
+      "checkFailed": "Could not reach {{gateway}}.",
+      "liveAnswer": "{{gateway}} answer",
+      "fullAnswer": "Show the full {{gateway}} answer",
+      "fullAnswerTitle": "{{gateway}} answer (JSON)",
+      "fullAnswerNote": "Every field {{gateway}} sent. The payer's name, phone number and account number are hidden.",
       "paymentHere": "Status here:",
       "checkedAt": "Checked at {{time}}",
       "fields": {
         "paymentType": "Payment type",
         "merchantTradeNo": "Merchant order no.",
-        "platformTradeNo": "Paylabs order no.",
+        "platformTradeNo": "{{gateway}} order no.",
         "requestAmount": "Requested amount",
         "amount": "Amount",
         "transFeeRate": "Fee rate",
@@ -2818,12 +2867,12 @@
         "productName": "Product"
       },
       "outcome": {
-        "UPDATED": "Paylabs had a final status, and the payment here was updated (as when the Paylabs callback arrives). A payment paid after it was closed is settled this way too.",
+        "UPDATED": "{{gateway}} had a final status, and the payment here was updated (as when the {{gateway}} callback arrives). A payment paid after it was closed is settled this way too.",
         "IN_SYNC": "Matches the status here. Nothing was changed.",
-        "CONFLICT": "Differs from the status here and was NOT applied. Check by hand: e.g. paid here but Paylabs says unpaid or failed. (Paid at Paylabs but expired/failed here is now settled automatically as a late payment.)",
-        "MISMATCH": "Paylabs' amount or payment type does not match this transaction, so its status was not applied. Check the Paylabs dashboard.",
-        "NOT_APPLIED": "Paylabs' final status could not be applied right now. Check again in a moment.",
-        "PAYLABS_ERROR": "Paylabs answered with an error code instead of the order (e.g. orderExpired: unpaid and expired at Paylabs)."
+        "CONFLICT": "Differs from the status here and was NOT applied. Check by hand: e.g. paid here but {{gateway}} says unpaid or failed. (Paid at {{gateway}} but expired/failed here is now settled automatically as a late payment.)",
+        "MISMATCH": "The amount or payment type from {{gateway}} does not match this transaction, so its status was not applied. Check the {{gateway}} dashboard.",
+        "NOT_APPLIED": "The final status from {{gateway}} could not be applied right now. Check again in a moment.",
+        "PAYLABS_ERROR": "{{gateway}} answered with an error code instead of the order (e.g. orderExpired: unpaid and expired at {{gateway}})."
       },
       "errCodes": {
         "noauth": "The merchant has no access to this API.",
@@ -2879,11 +2928,11 @@
       "events": {
         "created": "Checkout created",
         "expiresAt": "Payment deadline",
-        "firstNotified": "First Paylabs callback received",
-        "lastNotified": "Last Paylabs callback received",
-        "paidAt": "Paid by the buyer (Paylabs time)",
+        "firstNotified": "First {{gateway}} callback received",
+        "lastNotified": "Last {{gateway}} callback received",
+        "paidAt": "Paid by the buyer ({{gateway}} time)",
         "settled": "Payment status applied",
-        "lastChecked": "Last status check at Paylabs",
+        "lastChecked": "Last status check at {{gateway}}",
         "supplierSent": "Order sent to LapakGaming",
         "supplierAccepted": "Order taken by LapakGaming (TID)",
         "supplierCallback": "First LapakGaming callback received",
@@ -2911,7 +2960,7 @@
         "failed": "Failed"
       },
       "by": {
-        "NOTIFICATION": "Paylabs callback",
+        "NOTIFICATION": "{{gateway}} callback",
         "STOREFRONT": "buyer's payment page",
         "STATUS_JOB": "automatic job",
         "ADMIN_CHECK": "admin status check",
@@ -2923,7 +2972,7 @@
       "admin": {
         "reveal": "Revealed the buyer data",
         "retry": "Sent the order to the supplier again",
-        "paylabsCheck": "Checked status at Paylabs",
+        "paylabsCheck": "Checked status at {{gateway}}",
         "supplierCheck": "Checked status at LapakGaming"
       }
     },
@@ -3341,7 +3390,12 @@
     "paylabsStatus": {
       "01": "Pending",
       "02": "Success",
-      "09": "Failed"
+      "09": "Failed",
+      "1000": "Success",
+      "1001": "Created",
+      "1002": "Awaiting payment",
+      "1003": "Sending callback",
+      "1005": "Failed/expired"
     },
     "result": {
       "SENT": "Sent",
@@ -3361,26 +3415,26 @@
   },
   "paymentCallbackLogPage": {
     "eyebrow": "// Payment gateway",
-    "title": "Paylabs callbacks",
-    "subtitle": "Every notification Paylabs sent us, as received and including rejected ones, with what we did about it. Paylabs only sends once a payment is final.",
+    "title": "Payment gateway callbacks",
+    "subtitle": "Every notification a payment gateway (Paylabs, AngkasaPay) sent us, as received and including rejected ones, with what we did about it. Gateways usually send only once a payment is final.",
     "total": "{{formatted}} callbacks",
     "searchPlaceholder": "Search payment number, request ID, trade no or ID",
-    "statusLabel": "Paylabs status",
+    "statusLabel": "Gateway status",
     "statusAll": "All statuses",
     "outcomeLabel": "Outcome",
     "noReference": "No reference",
     "loadError": "Couldn't load callbacks. Check your connection and try again.",
     "emptyTitle": "No callbacks yet",
-    "emptyBody": "Notifications from Paylabs show up here as they arrive.",
+    "emptyBody": "Notifications from the payment gateways show up here as they arrive.",
     "detail": {
-      "back": "Back to Paylabs callbacks",
-      "eyebrow": "// Paylabs notification",
+      "back": "Back to payment gateway callbacks",
+      "eyebrow": "// {{gateway}} notification",
       "loadError": "Couldn't load this callback.",
       "amount": "Amount",
       "paymentType": "Payment type",
       "requestId": "Request ID",
       "merchantTradeNo": "Merchant trade no",
-      "platformTradeNo": "Platform trade no (Paylabs)",
+      "platformTradeNo": "{{gateway}} transaction no.",
       "reply": "Our reply",
       "ack": "errCode {{code}} · HTTP {{http}}",
       "httpOnly": "HTTP {{http}}, no errCode",
@@ -3389,8 +3443,8 @@
       "body": "Body received",
       "bodyMasked": "The payer's name, phone and account number are masked. The full name is on the transaction detail, behind Show (logged).",
       "headers": "Headers",
-      "replyBody": "Reply to Paylabs",
-      "noReply": "No signed reply; Paylabs only got the HTTP status."
+      "replyBody": "Reply to {{gateway}}",
+      "noReply": "No reply body; {{gateway}} only got the HTTP status."
     }
   },
   "providerOrderLogPage": {

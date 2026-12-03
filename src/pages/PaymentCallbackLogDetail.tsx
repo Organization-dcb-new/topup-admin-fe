@@ -10,6 +10,7 @@ import { DashboardLayout } from '@/components/Layout/dashboard-layout'
 import { CopyCodeButton } from '@/components/Referral/ReferralParts'
 import { PaymentStatusChip } from '@/components/Transaction/TransactionParts'
 import { usePaymentCallbackLog } from '@/hooks/useIntegrationLog'
+import { gatewayLabel } from '@/lib/payment-gateways'
 import { formatBackendDateTime } from '@/lib/backend-datetime'
 import { formatCurrency } from '@/lib/format'
 import { cn } from '@/lib/utils'
@@ -44,7 +45,7 @@ export default function PaymentCallbackLogDetailPage() {
                     <Webhook className='size-5' aria-hidden />
                   </span>
                   <div className='min-w-0 flex-1 space-y-2'>
-                    <p className={hudEyebrowClass}>{t('paymentCallbackLogPage.detail.eyebrow')}</p>
+                    <p className={hudEyebrowClass}>{t('paymentCallbackLogPage.detail.eyebrow', { gateway: gatewayLabel(log.gateway) })}</p>
                     <h1 className='break-all font-display text-2xl font-bold leading-tight tracking-tight text-slate-900 sm:text-3xl'>
                       {log.payment_number || log.merchant_trade_no || t('paymentCallbackLogPage.noReference')}
                     </h1>
@@ -93,7 +94,7 @@ export default function PaymentCallbackLogDetailPage() {
                   <LogMeta label={t('paymentCallbackLogPage.detail.merchantTradeNo')} mono>
                     {log.merchant_trade_no}
                   </LogMeta>
-                  <LogMeta label={t('paymentCallbackLogPage.detail.platformTradeNo')} mono>
+                  <LogMeta label={t('paymentCallbackLogPage.detail.platformTradeNo', { gateway: gatewayLabel(log.gateway) })} mono>
                     {log.platform_trade_no}
                   </LogMeta>
                   <LogMeta label={t('paymentCallbackLogPage.detail.reply')}>
@@ -134,10 +135,10 @@ export default function PaymentCallbackLogDetailPage() {
                 </div>
                 <JsonBlock title={t('paymentCallbackLogPage.detail.headers')} value={Object.keys(log.headers ?? {}).length ? log.headers : null} />
                 <JsonBlock
-                  title={t('paymentCallbackLogPage.detail.replyBody')}
+                  title={t('paymentCallbackLogPage.detail.replyBody', { gateway: gatewayLabel(log.gateway) })}
                   value={log.reply_json}
                   raw={log.reply}
-                  empty={t('paymentCallbackLogPage.detail.noReply')}
+                  empty={t('paymentCallbackLogPage.detail.noReply', { gateway: gatewayLabel(log.gateway) })}
                 />
               </div>
             </div>
