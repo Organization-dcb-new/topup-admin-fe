@@ -1537,7 +1537,7 @@
       "activeOf": "Aktifkan {{name}}",
       "weightInvalid": "Bobot harus bilangan bulat 0 sampai {{max}}.",
       "noneTaking": "Minimal satu gateway aktif yang sudah terpasang harus punya bobot lebih dari 0.",
-      "help": "Contoh: bobot 70 dan 30 membagi sekitar 70% dan 30% pembayaran baru, untuk harga yang diterima kedua gateway. Bobot 0 berarti cadangan. Fee gateway diisi salah satu, persen atau tetap; kosongkan keduanya untuk memakai fee metode. Storefront menampilkan fee tertinggi dari gateway berbobot; kalau checkout jatuh ke gateway yang lebih murah, total di halaman bayar ikut lebih murah, dan cadangan yang lebih mahal ditagih sebesar yang tampil. Kosongkan Min/Maks untuk memakai batas bawaan gateway.",
+      "help": "Contoh: bobot 70 dan 30 membagi sekitar 70% dan 30% pembayaran baru, untuk harga yang diterima kedua gateway. Bobot 0 berarti cadangan. Fee gateway diisi salah satu, persen atau tetap; kosongkan keduanya untuk memakai fee metode. Untuk tiap produk, storefront menampilkan total termahal di antara gateway yang menerima harganya; kalau checkout jatuh ke gateway yang lebih murah, total di halaman bayar ikut lebih murah, dan cadangan yang lebih mahal ditagih sebesar yang tampil. Kosongkan Min/Maks untuk memakai batas bawaan gateway.",
       "reset": "Kembalikan ke default",
       "close": "Tutup",
       "save": "Simpan bobot",
@@ -1560,8 +1560,7 @@
       "methodFeeHint": "Fee kosong: memakai fee metode ({{fee}}).",
       "feeNote": "fee {{fee}}",
       "feeBoth": "Isi salah satu saja per gateway: Fee % atau Fee Rp.",
-      "shownFee": "Storefront menampilkan fee {{fee}}. Pembeli membayar segitu atau lebih murah, tidak pernah lebih mahal.",
-      "shownFeeMixed": "Karena ada gateway yang memakai persen dan ada yang memakai fee tetap, storefront menjumlahkan keduanya, jadi total yang tampil sedikit di atas tagihan sebenarnya."
+      "shownFee": "Storefront menampilkan total termahal di antara gateway yang menerima harga produknya, paling tinggi dengan fee {{fee}}. Pembeli membayar segitu atau lebih murah, tidak pernah lebih mahal."
     }
   },
   "paymentCategoryPage": {

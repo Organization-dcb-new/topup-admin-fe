@@ -179,8 +179,9 @@ function GatewaysForm({ method, data, onDone }: { method: PaymentMethod; data: P
   const usable = (r: Row) => r.isActive && !!status.get(r.gateway)?.configured
   const total = rows.reduce((sum, r, i) => (usable(r) && (weights[i] ?? 0) > 0 ? sum + (weights[i] ?? 0) : sum), 0)
   const noneTaking = !invalid && total === 0
-  // The fee the storefront shows: the highest percentage and the highest fixed fee of the gateways payments are
-  // drawn to (all usable ones when none has a weight), as topup-be shownFee does. Checkout never charges more.
+  // The most the storefront shows: the highest percentage and the highest fixed fee of the gateways payments are
+  // drawn to (all usable ones when none has a weight), as topup-be shownFee does. Per product it shows the dearest
+  // gateway taking the price (topup-be shownTotal), never above this; checkout never charges more than it shows.
   const drawnFees = rows.flatMap((r, i) => (usable(r) && (weights[i] ?? 0) > 0 ? [fees[i]] : []))
   const shownFrom = drawnFees.length > 0 ? drawnFees : rows.flatMap((r, i) => (usable(r) ? [fees[i]] : []))
   const shownFee: Fee = {
@@ -295,7 +296,6 @@ function GatewaysForm({ method, data, onDone }: { method: PaymentMethod; data: P
       {!invalid && !noneTaking && shownFrom.length > 0 && (
         <p className='rounded-md bg-slate-50 px-3 py-2 text-xs leading-relaxed text-slate-600'>
           {t('paymentMethodPage.gateways.shownFee', { fee: formatFee(shownFee, t) })}
-          {shownFee.fee_percentage > 0 && shownFee.fee_fixed > 0 && ` ${t('paymentMethodPage.gateways.shownFeeMixed')}`}
         </p>
       )}
       {noneTaking && (
