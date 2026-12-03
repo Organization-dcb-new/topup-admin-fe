@@ -1549,7 +1549,7 @@
     "gateways": {
       "eyebrow": "// Payment gateways",
       "title": "Gateways for {{name}}",
-      "description": "New payments with this method are spread over the gateways by weight. When the chosen gateway can't open a payment, checkout moves on to the next one.",
+      "description": "New payments with this method are spread over the gateways by weight, and the buyer pays the fee of the gateway drawn. When the chosen gateway can't open a payment, checkout moves on to the next one.",
       "loadError": "Could not load this method's gateways. Try again.",
       "none": "No gateway offers this method yet.",
       "defaultNote": "This method is not set up: every new payment goes through {{gateway}}. Enter weights and save to spread them.",
@@ -1567,7 +1567,7 @@
       "activeOf": "Switch {{name}} on",
       "weightInvalid": "A weight is a whole number from 0 to {{max}}.",
       "noneTaking": "At least one active gateway that is set up needs a weight above 0.",
-      "help": "For example, weights 70 and 30 send about 70% and 30% of new payments, for the totals both gateways take. Weight 0 is a backup: used only when the others cannot. Leave Min/Max empty to keep the gateway default; set them when the gateway changes its rules. Checkout moves to another gateway at most once.",
+      "help": "For example, weights 70 and 30 send about 70% and 30% of new payments, for the prices both gateways take. Weight 0 is a backup. The percentage and fixed fee both apply (0.7% + Rp100); leave both empty for the method's fee. The storefront shows the fee of the gateway with the highest weight; when checkout lands on another gateway, the payment page's total follows that gateway's fee. Leave Min/Max empty to keep the gateway default.",
       "reset": "Back to the default",
       "close": "Close",
       "save": "Save weights",
@@ -1580,8 +1580,15 @@
       "limitInvalid": "Min and max are whole numbers (empty keeps the gateway default), and max is 0 (no limit) or not below min.",
       "defaultLimit": "Default: {{range}}",
       "rangeFrom": "{{from}} and up",
-      "split": "Split by total",
-      "splitGap": "No gateway: the method is not offered for these totals"
+      "split": "Split by product price",
+      "splitGap": "No gateway: the method is not offered for these totals",
+      "feePercent": "Fee %",
+      "feeFixed": "Fee Rp",
+      "feePercentOf": "Percentage fee of {{name}}",
+      "feeFixedOf": "Fixed fee of {{name}}",
+      "feeInvalid": "A fee is a number from 0 (a percentage up to 100, two decimals at most).",
+      "methodFeeHint": "No fee set: the method's fee ({{fee}}).",
+      "feeNote": "fee {{fee}}"
     }
   },
   "paymentCategoryPage": {

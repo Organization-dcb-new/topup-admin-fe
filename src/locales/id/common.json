@@ -1519,7 +1519,7 @@
     "gateways": {
       "eyebrow": "// Gateway pembayaran",
       "title": "Gateway untuk {{name}}",
-      "description": "Pembayaran baru metode ini dibagi ke gateway menurut bobotnya. Kalau gateway yang terpilih gagal membuat tagihan, checkout langsung pindah ke gateway berikutnya.",
+      "description": "Pembayaran baru metode ini dibagi ke gateway menurut bobotnya, dan pembeli membayar fee gateway yang terpilih. Kalau gateway yang terpilih gagal membuat tagihan, checkout langsung pindah ke gateway berikutnya.",
       "loadError": "Gagal memuat gateway metode ini. Coba lagi.",
       "none": "Belum ada gateway yang menyediakan metode ini.",
       "defaultNote": "Metode ini belum diatur: semua pembayaran baru lewat {{gateway}}. Isi bobot lalu simpan untuk membaginya.",
@@ -1537,7 +1537,7 @@
       "activeOf": "Aktifkan {{name}}",
       "weightInvalid": "Bobot harus bilangan bulat 0 sampai {{max}}.",
       "noneTaking": "Minimal satu gateway aktif yang sudah terpasang harus punya bobot lebih dari 0.",
-      "help": "Contoh: bobot 70 dan 30 membagi sekitar 70% dan 30% pembayaran baru, untuk nominal yang diterima kedua gateway. Bobot 0 berarti cadangan: hanya dipakai kalau gateway lain tidak bisa. Kosongkan Min/Maks untuk memakai batas bawaan gateway; isi kalau gateway mengubah aturannya. Pindah gateway paling banyak sekali per checkout.",
+      "help": "Contoh: bobot 70 dan 30 membagi sekitar 70% dan 30% pembayaran baru, untuk harga yang diterima kedua gateway. Bobot 0 berarti cadangan. Fee persen dan tetap berlaku bersamaan (0,7% + Rp100); kosongkan keduanya untuk memakai fee metode. Storefront menampilkan fee gateway dengan bobot terbesar; kalau checkout jatuh ke gateway lain, total di halaman bayar mengikuti fee gateway itu. Kosongkan Min/Maks untuk memakai batas bawaan gateway.",
       "reset": "Kembalikan ke default",
       "close": "Tutup",
       "save": "Simpan bobot",
@@ -1550,8 +1550,15 @@
       "limitInvalid": "Min dan maks harus angka bulat (kosong = bawaan gateway), dan maks harus 0 (tanpa batas) atau tidak lebih kecil dari min.",
       "defaultLimit": "Bawaan: {{range}}",
       "rangeFrom": "{{from}} ke atas",
-      "split": "Pembagian per nominal",
-      "splitGap": "Tidak ada gateway: metode ini tidak ditawarkan untuk nominal ini"
+      "split": "Pembagian per harga produk",
+      "splitGap": "Tidak ada gateway: metode ini tidak ditawarkan untuk nominal ini",
+      "feePercent": "Fee %",
+      "feeFixed": "Fee Rp",
+      "feePercentOf": "Fee persen {{name}}",
+      "feeFixedOf": "Fee tetap {{name}}",
+      "feeInvalid": "Fee harus angka 0 ke atas (persen maks 100, paling banyak 2 desimal).",
+      "methodFeeHint": "Fee kosong: memakai fee metode ({{fee}}).",
+      "feeNote": "fee {{fee}}"
     }
   },
   "paymentCategoryPage": {

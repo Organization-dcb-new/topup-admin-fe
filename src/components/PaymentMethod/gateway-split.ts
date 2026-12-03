@@ -1,15 +1,19 @@
 /**
- * How a method's new payments are spread over its gateways, per range of totals: what checkout's router
- * does (topup-be services.GatewayRouter), computed here so the admin sees it while editing.
+ * How a method's new payments are spread over its gateways, per range of amounts: what checkout's router
+ * does (topup-be services.GatewayRouter), computed here so the admin sees it while editing. The dialog
+ * passes product prices: each gateway charges its own fee, so its limits on the total are turned into
+ * the prices whose total it takes (priceRange).
  *
- * A gateway takes a total only between its own min and max, and the method's own min and max narrow
+ * A gateway takes an amount only between its own min and max, and the method's own min and max narrow
  * every gateway. In a range several gateways take, the weights share it; weight 0 is a backup. A range
- * no gateway takes is a gap: the method is not offered for those totals.
+ * no gateway takes is a gap: the method is not offered there.
  */
 
 export interface SplitGateway {
   gateway: string
   name: string
+  /** Shown next to the gateway's share, e.g. its fee. */
+  note?: string
   weight: number
   /** 0 is no lower bound. */
   min: number
@@ -20,6 +24,7 @@ export interface SplitGateway {
 export interface SplitShare {
   gateway: string
   name: string
+  note?: string
   /** 0–100, one decimal; null for a backup (weight 0). */
   percent: number | null
 }
@@ -61,6 +66,7 @@ export function splitByAmount(gateways: SplitGateway[], methodMin: number, metho
       .map((g) => ({
         gateway: g.gateway,
         name: g.name,
+        note: g.note,
         percent: g.weight > 0 && total > 0 ? Math.round((g.weight / total) * 1000) / 10 : null,
       }))
       .sort((a, b) => (b.percent ?? -1) - (a.percent ?? -1))
@@ -76,4 +82,15 @@ export function splitByAmount(gateways: SplitGateway[], methodMin: number, metho
 
 function sameShares(a: SplitShare[], b: SplitShare[]): boolean {
   return a.length === b.length && a.every((s, i) => s.gateway === b[i].gateway && s.percent === b[i].percent)
+}
+
+/**
+ * The product prices whose total (price + price × percent% + fixed, rounded) falls between minTotal and
+ * maxTotal (0: no bound), as a min and max price (0: no bound). Rounded inward, like checkout's check.
+ */
+export function priceRange(minTotal: number, maxTotal: number, percent: number, fixed: number): { min: number; max: number } {
+  const factor = 1 + percent / 100
+  const min = Math.max(0, Math.ceil((minTotal - fixed - 0.5) / factor))
+  if (maxTotal <= 0) return { min, max: 0 }
+  return { min, max: Math.max(min, Math.floor((maxTotal - fixed + 0.49) / factor)) }
 }
