@@ -3,6 +3,7 @@ import { QRCodeSVG } from 'qrcode.react'
 import { CreditCard, ExternalLink, Hourglass } from 'lucide-react'
 
 import { formatBackendDateTime } from '@/lib/backend-datetime'
+import { gatewayLabel } from '@/lib/payment-gateways'
 import { qrisIssuerLabel } from '@/lib/qris-issuers'
 import type { TransactionDetail } from '@/types/transaction'
 import { DetailField, DetailPanel, EmptyValue } from './detail-parts'
@@ -27,7 +28,7 @@ export function TransactionPaymentPanel({ detail, order }: { detail: Transaction
         </DetailField>
         {detail.gateway && (
           <DetailField label={t('transactionDetailPage.payment.gateway')}>
-            {t(`transactionDetailPage.payment.gatewayName.${detail.gateway === 'paylabs' ? 'paylabs' : 'redision'}`)}
+            {t(`transactionDetailPage.payment.gatewayName.${detail.gateway}`, { defaultValue: gatewayLabel(detail.gateway) })}
           </DetailField>
         )}
         {detail.gateway_reference && (
@@ -66,7 +67,10 @@ export function TransactionPaymentPanel({ detail, order }: { detail: Transaction
         )}
         {pay?.settled_by && (
           <DetailField label={t('transactionDetailPage.payment.settledBy')}>
-            {t(`transactionDetailPage.history.by.${pay.settled_by}`, { defaultValue: pay.settled_by })}
+            {t(`transactionDetailPage.history.by.${pay.settled_by}`, {
+              defaultValue: pay.settled_by,
+              gateway: gatewayLabel(detail.gateway && detail.gateway !== 'redision' ? detail.gateway : 'paylabs'),
+            })}
           </DetailField>
         )}
         {pay?.payer_issuer && (

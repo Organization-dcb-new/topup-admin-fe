@@ -233,8 +233,11 @@ export interface TransactionDetail {
   amount: number
   status: string
   payment_method_id: string
-  /** Gateway that took the payment: `paylabs`, or `redision` for payments made before the switch. Older backends do not send it. */
-  gateway?: 'paylabs' | 'redision'
+  /**
+   * Gateway that took the payment: `paylabs`, `angkasapay`, or `redision` for payments made before the switch to
+   * Paylabs. Older backends do not send it.
+   */
+  gateway?: string
   /** The gateway's own order number (Paylabs), for looking the payment up in its dashboard. */
   gateway_reference?: string
   payment_channel: string

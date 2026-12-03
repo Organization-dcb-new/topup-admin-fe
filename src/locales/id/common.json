@@ -70,7 +70,7 @@
       "logAdmin": "Log admin",
       "productCallbackLog": "Log callback produk",
       "roles": "Role & akses",
-      "paylabsCallbacks": "Callback Paylabs",
+      "paylabsCallbacks": "Callback payment gateway",
       "providerOrderLogs": "Log order supplier",
       "productUpdateLog": "Log update produk",
       "activityLog": "Log aktivitas"
@@ -157,7 +157,7 @@
       "paymentNumber": "Nomor pembayaran",
       "margin": "Margin {{value}}",
       "noCallback": "Tanpa callback",
-      "noCallbackHint": "Lunas lewat pengecekan status; callback Paylabs tidak pernah datang."
+      "noCallbackHint": "Lunas lewat pengecekan status; callback dari payment gateway tidak pernah datang."
     },
     "stats": {
       "volume": "Volume lunas",
@@ -188,8 +188,8 @@
       "allPaymentMethods": "Semua metode pembayaran",
       "searchPaymentMethods": "Cari metode pembayaran",
       "noOptions": "Tidak ditemukan",
-      "noCallback": "Lunas tanpa callback Paylabs",
-      "noCallbackHint": "Pembayaran yang lunas lewat pengecekan status karena callback Paylabs tidak pernah datang. Kalau banyak, cek PAYLABS_NOTIFY_URL."
+      "noCallback": "Lunas tanpa callback gateway",
+      "noCallbackHint": "Pembayaran yang lunas lewat pengecekan status karena callback payment gateway tidak pernah datang. Kalau banyak, cek URL notifikasi gateway-nya (PAYLABS_NOTIFY_URL, ANGKASAPAY_NOTIFY_URL)."
     },
     "export": {
       "eyebrow": "// Ekspor",
@@ -1514,6 +1514,44 @@
       "EWALLET": "E-wallet",
       "VA": "Virtual Account",
       "RETAIL": "Gerai retail"
+    },
+    "gatewaysBtn": "Atur gateway {{name}}",
+    "gateways": {
+      "eyebrow": "// Gateway pembayaran",
+      "title": "Gateway untuk {{name}}",
+      "description": "Pembayaran baru metode ini dibagi ke gateway menurut bobotnya. Kalau gateway yang terpilih gagal membuat tagihan, checkout langsung pindah ke gateway berikutnya.",
+      "loadError": "Gagal memuat gateway metode ini. Coba lagi.",
+      "none": "Belum ada gateway yang menyediakan metode ini.",
+      "defaultNote": "Metode ini belum diatur: semua pembayaran baru lewat {{gateway}}. Isi bobot lalu simpan untuk membaginya.",
+      "weightedNote": "Pembayaran baru dibagi menurut bobot di bawah. Pembayaran yang sudah dibuat tetap di gateway-nya masing-masing.",
+      "gateway": "Gateway",
+      "weight": "Bobot",
+      "share": "Porsi",
+      "active": "Aktif",
+      "backup": "Cadangan",
+      "notConfigured": "Belum terpasang",
+      "notConfiguredHint": "Kunci gateway ini belum dipasang di server, jadi tidak menerima pembayaran.",
+      "resting": "Istirahat s.d. {{time}}",
+      "restingHint": "Gateway ini gagal membuat tagihan beberapa kali berturut-turut, jadi sementara dilewati. Checkout memakai gateway lain.",
+      "weightOf": "Bobot {{name}}",
+      "activeOf": "Aktifkan {{name}}",
+      "weightInvalid": "Bobot harus bilangan bulat 0 sampai {{max}}.",
+      "noneTaking": "Minimal satu gateway aktif yang sudah terpasang harus punya bobot lebih dari 0.",
+      "help": "Contoh: bobot 70 dan 30 membagi sekitar 70% dan 30% pembayaran baru, untuk nominal yang diterima kedua gateway. Bobot 0 berarti cadangan: hanya dipakai kalau gateway lain tidak bisa. Kosongkan Min/Maks untuk memakai batas bawaan gateway; isi kalau gateway mengubah aturannya. Pindah gateway paling banyak sekali per checkout.",
+      "reset": "Kembalikan ke default",
+      "close": "Tutup",
+      "save": "Simpan bobot",
+      "saved": "Gateway metode disimpan.",
+      "saveError": "Gagal menyimpan gateway metode.",
+      "min": "Min",
+      "max": "Maks",
+      "minOf": "Nominal minimum {{name}}",
+      "maxOf": "Nominal maksimum {{name}}",
+      "limitInvalid": "Min dan maks harus angka bulat (kosong = bawaan gateway), dan maks harus 0 (tanpa batas) atau tidak lebih kecil dari min.",
+      "defaultLimit": "Bawaan: {{range}}",
+      "rangeFrom": "{{from}} ke atas",
+      "split": "Pembagian per nominal",
+      "splitGap": "Tidak ada gateway: metode ini tidak ditawarkan untuk nominal ini"
     }
   },
   "paymentCategoryPage": {
@@ -2690,7 +2728,8 @@
       "gatewayReference": "No. transaksi gateway",
       "gatewayName": {
         "paylabs": "Paylabs",
-        "redision": "Redision (sebelum pindah ke Paylabs)"
+        "redision": "Redision (sebelum pindah ke Paylabs)",
+        "angkasapay": "AngkasaPay"
       },
       "paidAt": "Dibayar",
       "settledBy": "Lunas lewat",
@@ -2724,22 +2763,22 @@
       "paymentMethodId": "ID metode pembayaran"
     },
     "paylabs": {
-      "title": "Paylabs",
-      "empty": "Belum ada callback dari Paylabs. Paylabs hanya mengirim saat pembayaran sukses atau gagal; order yang kedaluwarsa tanpa dibayar tidak pernah dikirim, jadi cek lewat tombol di atas.",
+      "title": "{{gateway}}",
+      "empty": "Belum ada callback dari {{gateway}}. Callback dikirim saat pembayaran selesai; pembayaran yang kedaluwarsa tanpa dibayar biasanya tidak dikirim, jadi cek lewat tombol di atas.",
       "otherGateway": "Transaksi ini dibayar lewat gateway lama, jadi tidak ada callback Paylabs.",
-      "check": "Cek status ke Paylabs",
+      "check": "Cek status ke {{gateway}}",
       "checking": "Mengecek…",
-      "checkFailed": "Gagal menghubungi Paylabs.",
-      "liveAnswer": "Jawaban Paylabs",
-      "fullAnswer": "Lihat jawaban lengkap Paylabs",
-      "fullAnswerTitle": "Jawaban Paylabs (JSON)",
-      "fullAnswerNote": "Semua field yang dikirim Paylabs. Nama, nomor HP, dan nomor akun pembayar disembunyikan.",
+      "checkFailed": "Gagal menghubungi {{gateway}}.",
+      "liveAnswer": "Jawaban {{gateway}}",
+      "fullAnswer": "Lihat jawaban lengkap {{gateway}}",
+      "fullAnswerTitle": "Jawaban {{gateway}} (JSON)",
+      "fullAnswerNote": "Semua field yang dikirim {{gateway}}. Nama, nomor HP, dan nomor akun pembayar disembunyikan.",
       "paymentHere": "Status di sistem:",
       "checkedAt": "Dicek pukul {{time}}",
       "fields": {
         "paymentType": "Jenis pembayaran",
         "merchantTradeNo": "No. order merchant",
-        "platformTradeNo": "No. order Paylabs",
+        "platformTradeNo": "No. order {{gateway}}",
         "requestAmount": "Nominal diminta",
         "amount": "Nominal",
         "transFeeRate": "Tarif biaya",
@@ -2759,12 +2798,12 @@
         "productName": "Produk"
       },
       "outcome": {
-        "UPDATED": "Paylabs sudah punya status final, dan status pembayaran di sistem sudah diperbarui (sama seperti saat callback Paylabs masuk). Pembayaran yang lunas setelah ditutup juga diproses dengan cara ini.",
+        "UPDATED": "{{gateway}} sudah punya status final, dan status pembayaran di sistem sudah diperbarui (sama seperti saat callback {{gateway}} masuk). Pembayaran yang lunas setelah ditutup juga diproses dengan cara ini.",
         "IN_SYNC": "Sesuai dengan status di sistem. Tidak ada yang diubah.",
-        "CONFLICT": "Berbeda dengan status di sistem dan TIDAK diubah otomatis. Periksa manual: misalnya di sistem sudah lunas tapi Paylabs bilang belum dibayar atau gagal. (Lunas di Paylabs tapi di sini kedaluwarsa/gagal kini diproses otomatis sebagai pembayaran terlambat.)",
-        "MISMATCH": "Nominal atau jenis pembayaran dari Paylabs tidak cocok dengan transaksi ini, jadi statusnya tidak diterapkan. Periksa di dashboard Paylabs.",
-        "NOT_APPLIED": "Status final dari Paylabs belum bisa diterapkan saat ini. Coba cek lagi sebentar lagi.",
-        "PAYLABS_ERROR": "Paylabs menjawab dengan kode error, bukan data order (misalnya orderExpired: belum dibayar dan sudah kedaluwarsa di Paylabs)."
+        "CONFLICT": "Berbeda dengan status di sistem dan TIDAK diubah otomatis. Periksa manual: misalnya di sistem sudah lunas tapi {{gateway}} bilang belum dibayar atau gagal. (Lunas di {{gateway}} tapi di sini kedaluwarsa/gagal kini diproses otomatis sebagai pembayaran terlambat.)",
+        "MISMATCH": "Nominal atau jenis pembayaran dari {{gateway}} tidak cocok dengan transaksi ini, jadi statusnya tidak diterapkan. Periksa di dashboard {{gateway}}.",
+        "NOT_APPLIED": "Status final dari {{gateway}} belum bisa diterapkan saat ini. Coba cek lagi sebentar lagi.",
+        "PAYLABS_ERROR": "{{gateway}} menjawab dengan kode error, bukan data order (misalnya orderExpired: belum dibayar dan sudah kedaluwarsa di {{gateway}})."
       },
       "errCodes": {
         "noauth": "Merchant tidak punya hak akses ke API ini.",
@@ -2820,11 +2859,11 @@
       "events": {
         "created": "Checkout dibuat",
         "expiresAt": "Batas waktu bayar",
-        "firstNotified": "Callback Paylabs pertama diterima",
-        "lastNotified": "Callback Paylabs terakhir diterima",
-        "paidAt": "Dibayar pembeli (waktu Paylabs)",
+        "firstNotified": "Callback {{gateway}} pertama diterima",
+        "lastNotified": "Callback {{gateway}} terakhir diterima",
+        "paidAt": "Dibayar pembeli (waktu {{gateway}})",
         "settled": "Status pembayaran diterapkan",
-        "lastChecked": "Cek status ke Paylabs terakhir",
+        "lastChecked": "Cek status ke {{gateway}} terakhir",
         "supplierSent": "Order dikirim ke LapakGaming",
         "supplierAccepted": "Order diterima LapakGaming (TID)",
         "supplierCallback": "Callback LapakGaming pertama diterima",
@@ -2851,7 +2890,7 @@
         "failed": "Gagal"
       },
       "by": {
-        "NOTIFICATION": "callback Paylabs",
+        "NOTIFICATION": "callback {{gateway}}",
         "STOREFRONT": "halaman bayar pembeli",
         "STATUS_JOB": "job otomatis",
         "ADMIN_CHECK": "cek status admin",
@@ -2863,7 +2902,7 @@
       "admin": {
         "reveal": "Membuka data pembeli (Reveal)",
         "retry": "Mengirim ulang order ke supplier",
-        "paylabsCheck": "Cek status ke Paylabs",
+        "paylabsCheck": "Cek status ke {{gateway}}",
         "supplierCheck": "Cek status ke LapakGaming"
       }
     },
@@ -3277,7 +3316,12 @@
     "paylabsStatus": {
       "01": "Pending",
       "02": "Sukses",
-      "09": "Gagal"
+      "09": "Gagal",
+      "1000": "Sukses",
+      "1001": "Dibuat",
+      "1002": "Menunggu bayar",
+      "1003": "Mengirim callback",
+      "1005": "Gagal/kedaluwarsa"
     },
     "result": {
       "SENT": "Terkirim",
@@ -3297,26 +3341,26 @@
   },
   "paymentCallbackLogPage": {
     "eyebrow": "// Payment gateway",
-    "title": "Callback Paylabs",
-    "subtitle": "Setiap notifikasi yang dikirim Paylabs ke kita apa adanya, termasuk yang ditolak, beserta apa yang kita lakukan dengannya. Paylabs hanya mengirim saat status pembayaran final.",
+    "title": "Callback payment gateway",
+    "subtitle": "Setiap notifikasi yang dikirim payment gateway (Paylabs, AngkasaPay) ke kita apa adanya, termasuk yang ditolak, beserta apa yang kita lakukan dengannya. Gateway biasanya hanya mengirim saat status pembayaran final.",
     "total": "{{formatted}} callback",
     "searchPlaceholder": "Cari nomor pembayaran, request ID, trade no, atau ID",
-    "statusLabel": "Status Paylabs",
+    "statusLabel": "Status gateway",
     "statusAll": "Semua status",
     "outcomeLabel": "Hasil",
     "noReference": "Tanpa referensi",
     "loadError": "Gagal memuat callback. Periksa koneksi lalu coba lagi.",
     "emptyTitle": "Belum ada callback",
-    "emptyBody": "Notifikasi dari Paylabs akan muncul di sini saat masuk.",
+    "emptyBody": "Notifikasi dari payment gateway akan muncul di sini saat masuk.",
     "detail": {
-      "back": "Kembali ke callback Paylabs",
-      "eyebrow": "// Notifikasi Paylabs",
+      "back": "Kembali ke callback payment gateway",
+      "eyebrow": "// Notifikasi {{gateway}}",
       "loadError": "Gagal memuat callback ini.",
       "amount": "Nominal",
       "paymentType": "Tipe pembayaran",
       "requestId": "Request ID",
       "merchantTradeNo": "Merchant trade no",
-      "platformTradeNo": "Platform trade no (Paylabs)",
+      "platformTradeNo": "No. transaksi {{gateway}}",
       "reply": "Balasan kita",
       "ack": "errCode {{code}} · HTTP {{http}}",
       "httpOnly": "HTTP {{http}}, tanpa errCode",
@@ -3325,8 +3369,8 @@
       "body": "Body yang diterima",
       "bodyMasked": "Nama, nomor HP, dan nomor akun pembayar disamarkan. Nama lengkap ada di detail transaksi, lewat tombol Tampilkan (tercatat).",
       "headers": "Header",
-      "replyBody": "Balasan ke Paylabs",
-      "noReply": "Tidak ada balasan bertanda tangan; Paylabs hanya menerima status HTTP."
+      "replyBody": "Balasan ke {{gateway}}",
+      "noReply": "Tidak ada balasan; {{gateway}} hanya menerima status HTTP."
     }
   },
   "providerOrderLogPage": {

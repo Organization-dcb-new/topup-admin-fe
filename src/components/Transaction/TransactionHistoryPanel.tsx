@@ -5,6 +5,7 @@ import { History } from 'lucide-react'
 import { PERM } from '@/constants/permissions'
 import { usePermissions } from '@/hooks/usePermissions'
 import { useTransactionAdminActivity } from '@/hooks/useTransaction'
+import { gatewayLabel } from '@/lib/payment-gateways'
 import { formatBackendDateTime, parseBackendDate } from '@/lib/backend-datetime'
 import { formatCurrency } from '@/lib/format'
 import { qrisIssuerLabel } from '@/lib/qris-issuers'
@@ -61,6 +62,8 @@ const ADMIN_ACTIONS: [suffix: string, key: string][] = [
  */
 export function TransactionHistoryPanel({ detail, order }: PanelProps) {
   const { t } = useTranslation('common')
+  // The gateway the payment was made at names its callbacks, checks and times.
+  const gateway = gatewayLabel(detail.gateway && detail.gateway !== 'redision' ? detail.gateway : 'paylabs')
   const pay = detail.timeline
   const sup = detail.order?.timeline
   const events: TimelineEvent[] = []
@@ -69,7 +72,7 @@ export function TransactionHistoryPanel({ detail, order }: PanelProps) {
   const adminActions = adminActivity?.actions
 
   const settledByText = (by?: string) =>
-    by ? t(`transactionDetailPage.history.by.${by}`, { defaultValue: by }) : t('transactionDetailPage.history.by.unknown')
+    by ? t(`transactionDetailPage.history.by.${by}`, { defaultValue: by, gateway }) : t('transactionDetailPage.history.by.unknown')
   const fact = (label: string, value?: ReactNode, mono = false) =>
     value ? (
       <span key={label} className='inline-flex items-center gap-1'>
@@ -150,7 +153,7 @@ export function TransactionHistoryPanel({ detail, order }: PanelProps) {
     const event = events[before]
     if (event) {
       event.title = known ? (
-        t(`transactionDetailPage.history.admin.${known}`)
+        t(`transactionDetailPage.history.admin.${known}`, { gateway })
       ) : (
         <span className='font-mono text-xs'>
           {action.method} {action.route}
@@ -254,7 +257,7 @@ export function TransactionHistoryPanel({ detail, order }: PanelProps) {
                       <span className={cn('mr-1.5 font-display text-[10px] font-semibold uppercase tracking-[0.15em]', LANE_TONE[event.lane])}>
                         {t(`transactionDetailPage.history.lanes.${event.lane}`)}
                       </span>
-                      {event.title ?? t(`transactionDetailPage.history.events.${event.key}`)}
+                      {event.title ?? t(`transactionDetailPage.history.events.${event.key}`, { gateway })}
                     </p>
                     <time dateTime={event.at.toISOString()} className='font-mono text-xs text-slate-500'>
                       {formatBackendDateTime(event.raw, 'dd MMM yyyy, HH:mm:ss')}

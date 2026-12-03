@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { CreditCard, FolderOpen, Pencil, Plus, RefreshCw, Search, Trash2 } from 'lucide-react'
+import { CreditCard, FolderOpen, Pencil, Plus, RefreshCw, Search, Split, Trash2 } from 'lucide-react'
 
 import { AuthAlert } from '@/components/Auth/AuthPanel'
 import { Can } from '@/components/Auth/Can'
@@ -8,6 +8,7 @@ import { DangerDialog } from '@/components/Auth/DangerDialog'
 import { hudEyebrowClass, hudInputClass, hudPrimaryButtonClass } from '@/components/Auth/hud-styles'
 import { DashboardLayout } from '@/components/Layout/dashboard-layout'
 import { PaymentMethodFormDialog } from '@/components/PaymentMethod/PaymentMethodFormDialog'
+import { PaymentMethodGatewaysDialog } from '@/components/PaymentMethod/PaymentMethodGatewaysDialog'
 import { formatFee, formatLimit } from '@/components/PaymentMethod/payment-format'
 import { ImageDownloadButton } from '@/components/ui/image-download-button'
 import { Input } from '@/components/ui/input'
@@ -48,6 +49,7 @@ export default function PaymentMethodPage() {
   const deleteMethod = useDeletePaymentMethod()
   const [formTarget, setFormTarget] = useState<PaymentMethod | 'new' | null>(null)
   const [toDelete, setToDelete] = useState<PaymentMethod | null>(null)
+  const [gatewaysOf, setGatewaysOf] = useState<PaymentMethod | null>(null)
   // The confirm dialog keeps naming its target while it animates closed.
   const deleting = useRetained(toDelete)
   const [search, setSearch] = useState('')
@@ -178,6 +180,7 @@ export default function PaymentMethodPage() {
                       key={method.id}
                       method={method}
                       onEdit={() => setFormTarget(method)}
+                      onGateways={() => setGatewaysOf(method)}
                       onDelete={() => setToDelete(method)}
                     />
                   ))}
@@ -195,6 +198,7 @@ export default function PaymentMethodPage() {
         existingNames={existingNames}
         nextSortOrder={nextSortOrder}
       />
+      <PaymentMethodGatewaysDialog method={gatewaysOf} onOpenChange={(open) => !open && setGatewaysOf(null)} />
       <DangerDialog
         open={!!toDelete}
         onOpenChange={(open) => !open && setToDelete(null)}
@@ -213,7 +217,17 @@ export default function PaymentMethodPage() {
   )
 }
 
-function MethodRow({ method, onEdit, onDelete }: { method: PaymentMethod; onEdit: () => void; onDelete: () => void }) {
+function MethodRow({
+  method,
+  onEdit,
+  onGateways,
+  onDelete,
+}: {
+  method: PaymentMethod
+  onEdit: () => void
+  onGateways: () => void
+  onDelete: () => void
+}) {
   const { t } = useTranslation('common')
   const { can } = usePermissions()
   const update = useUpdatePaymentMethod(undefined, 'paymentMethodPage.toasts.statusSaved')
@@ -279,6 +293,17 @@ function MethodRow({ method, onEdit, onDelete }: { method: PaymentMethod; onEdit
           />
         )}
         <ImageDownloadButton url={method.icon_url} name={method.full_name || method.name} />
+        {!unsupported && (
+          <button
+            type='button'
+            onClick={onGateways}
+            aria-label={t('paymentMethodPage.gatewaysBtn', { name: method.name })}
+            title={t('paymentMethodPage.gatewaysBtn', { name: method.name })}
+            className={`${iconButtonClass} hover:bg-brand-cyan/10 hover:text-brand-cyan focus-visible:ring-brand-cyan/40`}
+          >
+            <Split className='size-4' aria-hidden />
+          </button>
+        )}
         <Can permission={PERM.paymentMethodUpdate}>
           <button
             type='button'

@@ -51,9 +51,19 @@ export function CallbackOutcomeChip({ outcome }: { outcome: string }) {
   )
 }
 
-const PAYLABS_STATUS_TONES: Record<string, ToneName> = { '01': 'warn', '02': 'success', '09': 'danger' }
+const PAYLABS_STATUS_TONES: Record<string, ToneName> = {
+  '01': 'warn',
+  '02': 'success',
+  '09': 'danger',
+  // AngkasaPay's codes.
+  '1000': 'success',
+  '1001': 'warn',
+  '1002': 'warn',
+  '1003': 'warn',
+  '1005': 'danger',
+}
 
-/** Paylabs' order status code (01/02/09), with its meaning. */
+/** A gateway's own order status code (Paylabs 01/02/09, AngkasaPay 1000–1005), with its meaning. */
 export function PaylabsStatusChip({ status }: { status: string }) {
   const { t } = useTranslation('common')
   if (!status) return <span className='text-xs text-slate-400'>—</span>
