@@ -1537,7 +1537,7 @@
       "activeOf": "Aktifkan {{name}}",
       "weightInvalid": "Bobot harus bilangan bulat 0 sampai {{max}}.",
       "noneTaking": "Minimal satu gateway aktif yang sudah terpasang harus punya bobot lebih dari 0.",
-      "help": "Contoh: bobot 70 dan 30 membagi sekitar 70% dan 30% pembayaran baru, untuk harga yang diterima kedua gateway. Bobot 0 berarti cadangan. Fee persen dan tetap berlaku bersamaan (0,7% + Rp100); kosongkan keduanya untuk memakai fee metode. Storefront menampilkan fee gateway dengan bobot terbesar; kalau checkout jatuh ke gateway lain, total di halaman bayar mengikuti fee gateway itu. Kosongkan Min/Maks untuk memakai batas bawaan gateway.",
+      "help": "Contoh: bobot 70 dan 30 membagi sekitar 70% dan 30% pembayaran baru, untuk harga yang diterima kedua gateway. Bobot 0 berarti cadangan. Fee gateway diisi salah satu, persen atau tetap; kosongkan keduanya untuk memakai fee metode. Storefront menampilkan fee tertinggi dari gateway berbobot; kalau checkout jatuh ke gateway yang lebih murah, total di halaman bayar ikut lebih murah, dan cadangan yang lebih mahal ditagih sebesar yang tampil. Kosongkan Min/Maks untuk memakai batas bawaan gateway.",
       "reset": "Kembalikan ke default",
       "close": "Tutup",
       "save": "Simpan bobot",
@@ -1558,7 +1558,10 @@
       "feeFixedOf": "Fee tetap {{name}}",
       "feeInvalid": "Fee harus angka 0 ke atas (persen maks 100, paling banyak 2 desimal).",
       "methodFeeHint": "Fee kosong: memakai fee metode ({{fee}}).",
-      "feeNote": "fee {{fee}}"
+      "feeNote": "fee {{fee}}",
+      "feeBoth": "Isi salah satu saja per gateway: Fee % atau Fee Rp.",
+      "shownFee": "Storefront menampilkan fee {{fee}}. Pembeli membayar segitu atau lebih murah, tidak pernah lebih mahal.",
+      "shownFeeMixed": "Karena ada gateway yang memakai persen dan ada yang memakai fee tetap, storefront menjumlahkan keduanya, jadi total yang tampil sedikit di atas tagihan sebenarnya."
     }
   },
   "paymentCategoryPage": {

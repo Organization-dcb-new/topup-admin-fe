@@ -1567,7 +1567,7 @@
       "activeOf": "Switch {{name}} on",
       "weightInvalid": "A weight is a whole number from 0 to {{max}}.",
       "noneTaking": "At least one active gateway that is set up needs a weight above 0.",
-      "help": "For example, weights 70 and 30 send about 70% and 30% of new payments, for the prices both gateways take. Weight 0 is a backup. The percentage and fixed fee both apply (0.7% + Rp100); leave both empty for the method's fee. The storefront shows the fee of the gateway with the highest weight; when checkout lands on another gateway, the payment page's total follows that gateway's fee. Leave Min/Max empty to keep the gateway default.",
+      "help": "For example, weights 70 and 30 send about 70% and 30% of new payments, for the prices both gateways take. Weight 0 is a backup. A gateway's fee is either a percentage or a fixed fee; leave both empty for the method's fee. The storefront shows the highest fee of the weighted gateways; when checkout lands on a cheaper gateway, the payment page's total is lower too, and a dearer backup is charged what was shown. Leave Min/Max empty to keep the gateway default.",
       "reset": "Back to the default",
       "close": "Close",
       "save": "Save weights",
@@ -1588,7 +1588,10 @@
       "feeFixedOf": "Fixed fee of {{name}}",
       "feeInvalid": "A fee is a number from 0 (a percentage up to 100, two decimals at most).",
       "methodFeeHint": "No fee set: the method's fee ({{fee}}).",
-      "feeNote": "fee {{fee}}"
+      "feeNote": "fee {{fee}}",
+      "feeBoth": "Fill in one per gateway: Fee % or Fee Rp.",
+      "shownFee": "The storefront shows a fee of {{fee}}. Buyers pay that or less, never more.",
+      "shownFeeMixed": "Because one gateway charges a percentage and another a fixed fee, the storefront adds both, so the total shown is a little above what is actually charged."
     }
   },
   "paymentCategoryPage": {

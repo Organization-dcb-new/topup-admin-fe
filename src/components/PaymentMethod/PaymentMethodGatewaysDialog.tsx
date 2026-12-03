@@ -47,7 +47,7 @@ interface Row {
   /** As typed; empty keeps the gateway's default. */
   minAmount: string
   maxAmount: string
-  /** As typed; both empty charge the method's fee. */
+  /** As typed; one of them (a percentage or a fixed fee, not both), both empty charge the method's fee. */
   feePercent: string
   feeFixed: string
 }
@@ -166,17 +166,27 @@ function GatewaysForm({ method, data, onDone }: { method: PaymentMethod; data: P
     const st = status.get(r.gateway)
     return { min: mins[i] ?? st?.default_min_amount ?? 0, max: maxes[i] ?? st?.default_max_amount ?? 0 }
   })
-  // The fee each would charge: what was typed (both parts apply), else the method's.
+  // The fee each would charge: what was typed (one of the two), else the method's.
   const fees: Fee[] = rows.map((_, i) =>
     percents[i] === undefined && fixeds[i] === undefined ? ownFee : { fee_percentage: percents[i] ?? 0, fee_fixed: fixeds[i] ?? 0 }
   )
   const badLimit = rows.map((_, i) => mins[i] === null || maxes[i] === null || (limits[i].max > 0 && limits[i].max < limits[i].min))
   const badFee = rows.map((_, i) => percents[i] === null || fixeds[i] === null)
-  const invalid = weights.some((w) => w === null) || badLimit.some(Boolean) || badFee.some(Boolean)
+  // A gateway's fee is a percentage or a fixed fee, not both (the backend refuses both).
+  const bothFees = rows.map((_, i) => percents[i] !== undefined && fixeds[i] !== undefined)
+  const invalid = weights.some((w) => w === null) || badLimit.some(Boolean) || badFee.some(Boolean) || bothFees.some(Boolean)
   // What checkout counts: active, configured, weight above 0 (backups take only what the others can't).
   const usable = (r: Row) => r.isActive && !!status.get(r.gateway)?.configured
   const total = rows.reduce((sum, r, i) => (usable(r) && (weights[i] ?? 0) > 0 ? sum + (weights[i] ?? 0) : sum), 0)
   const noneTaking = !invalid && total === 0
+  // The fee the storefront shows: the highest percentage and the highest fixed fee of the gateways payments are
+  // drawn to (all usable ones when none has a weight), as topup-be shownFee does. Checkout never charges more.
+  const drawnFees = rows.flatMap((r, i) => (usable(r) && (weights[i] ?? 0) > 0 ? [fees[i]] : []))
+  const shownFrom = drawnFees.length > 0 ? drawnFees : rows.flatMap((r, i) => (usable(r) ? [fees[i]] : []))
+  const shownFee: Fee = {
+    fee_percentage: Math.max(0, ...shownFrom.map((f) => f.fee_percentage)),
+    fee_fixed: Math.max(0, ...shownFrom.map((f) => f.fee_fixed)),
+  }
 
   // By product price: each gateway takes the prices whose total, with its own fee, fits its limits and the method's.
   const prices = rows.map((_, i) => {
@@ -254,7 +264,7 @@ function GatewaysForm({ method, data, onDone }: { method: PaymentMethod; data: P
             methodFee={formatFee(ownFee, t)}
             invalidWeight={weights[i] === null}
             invalidLimit={badLimit[i]}
-            invalidFee={badFee[i]}
+            invalidFee={badFee[i] || bothFees[i]}
             editable={editable && !save.isPending}
             onChange={(patch) => setRow(i, patch)}
           />
@@ -276,7 +286,18 @@ function GatewaysForm({ method, data, onDone }: { method: PaymentMethod; data: P
           {t('paymentMethodPage.gateways.feeInvalid')}
         </p>
       )}
+      {bothFees.some(Boolean) && (
+        <p className='text-xs text-rose-600' role='alert'>
+          {t('paymentMethodPage.gateways.feeBoth')}
+        </p>
+      )}
       {!invalid && !noneTaking && <SplitTable ranges={split} />}
+      {!invalid && !noneTaking && shownFrom.length > 0 && (
+        <p className='rounded-md bg-slate-50 px-3 py-2 text-xs leading-relaxed text-slate-600'>
+          {t('paymentMethodPage.gateways.shownFee', { fee: formatFee(shownFee, t) })}
+          {shownFee.fee_percentage > 0 && shownFee.fee_fixed > 0 && ` ${t('paymentMethodPage.gateways.shownFeeMixed')}`}
+        </p>
+      )}
       {noneTaking && (
         <p className='flex gap-2 text-xs text-rose-600' role='alert'>
           <TriangleAlert className='mt-px size-3.5 shrink-0' aria-hidden />
@@ -434,7 +455,8 @@ function GatewayRow({
             inputMode='decimal'
             value={row.feePercent}
             placeholder='—'
-            disabled={!editable}
+            // One of the two: a fixed fee typed leaves no room for a percentage.
+            disabled={!editable || (row.feeFixed.trim() !== '' && row.feePercent.trim() === '')}
             aria-invalid={invalidFee}
             aria-label={t('paymentMethodPage.gateways.feePercentOf', { name })}
             onChange={(e) => onChange({ feePercent: e.target.value })}
@@ -447,7 +469,7 @@ function GatewayRow({
             inputMode='numeric'
             value={row.feeFixed}
             placeholder='—'
-            disabled={!editable}
+            disabled={!editable || (row.feePercent.trim() !== '' && row.feeFixed.trim() === '')}
             aria-invalid={invalidFee}
             aria-label={t('paymentMethodPage.gateways.feeFixedOf', { name })}
             onChange={(e) => onChange({ feeFixed: e.target.value })}
