@@ -3148,7 +3148,7 @@
     "noMatchTitle": "No products match",
     "noMatchBody": "Try a different search or fewer filters.",
     "actions": {
-      "gameImage": "Image per game"
+      "gameImage": "Product images"
     },
     "filters": {
       "searchPlaceholder": "Search product or game name",
@@ -3192,7 +3192,7 @@
       "margin": "Margin {{amount}} ({{percent}})",
       "loss": "Loss {{amount}} ({{percent}}) per order",
       "editPrice": "Set markup for {{name}}",
-      "changeImage": "Change the image of {{game}} products"
+      "changeImage": "Change the image of {{name}}"
     },
     "actor": {
       "admin": "Admin {{id}}",
@@ -3227,8 +3227,8 @@
     },
     "gameImage": {
       "eyebrow": "// Product image",
-      "title": "Image per game",
-      "description": "Product images are set per game: every product of the chosen game gets this image.",
+      "title": "Product images",
+      "description": "Give every product of a game the same image, or pick products so each can have its own.",
       "game": "Game",
       "gamePlaceholder": "Choose a game",
       "counting": "Counting products…",
@@ -3243,8 +3243,30 @@
       "saving": "Saving…",
       "errors": {
         "game": "Choose a game.",
-        "image": "Upload an image."
-      }
+        "image": "Upload an image.",
+        "products": "Pick at least one product."
+      },
+      "scope": "Apply to",
+      "scopeOptions": {
+        "all": "All products",
+        "pick": "Pick products"
+      },
+      "searchPlaceholder": "Search products",
+      "listLabel": "Products of this game",
+      "selected_one": "{{count}} selected",
+      "selected_other": "{{count}} selected",
+      "selectAll": "Select all",
+      "selectShown": "Select shown",
+      "clear": "Clear",
+      "loading": "Loading products…",
+      "loadError": "Couldn’t load the products.",
+      "retry": "Retry",
+      "empty": "This game has no products.",
+      "noMatch": "No product matches.",
+      "affectsPicked_one": "Replaces the image of {{count}} picked product.",
+      "affectsPicked_other": "Replaces the image of {{count}} picked products.",
+      "mixed": "Differs per product",
+      "pickProductsFirst": "Pick a product first"
     },
     "toasts": {
       "priceSaved": "Markup saved",
