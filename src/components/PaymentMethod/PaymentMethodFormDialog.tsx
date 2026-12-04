@@ -147,7 +147,7 @@ function PaymentMethodForm({ method, existingNames, nextSortOrder, onDone }: Pay
     id: `${ids}-${name}`,
     type: 'number',
     inputMode: 'decimal' as const,
-    min: name === 'sort_order' ? undefined : 0,
+    min: 0,
     step: 'any',
     'aria-invalid': !!errors[name],
     className: cn(hudInputClass, 'tabular-nums'),
