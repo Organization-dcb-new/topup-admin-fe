@@ -25,7 +25,10 @@ export const paymentMethodSchema = z
     fee_fixed: amount('feeInvalid'),
     min_amount: amount('amountInvalid'),
     max_amount: amount('amountInvalid'),
-    sort_order: z.coerce.number({ error: 'paymentMethodPage.form.errors.orderInvalid' }).int('paymentMethodPage.form.errors.orderInvalid'),
+    sort_order: z.coerce
+      .number({ error: 'paymentMethodPage.form.errors.orderInvalid' })
+      .int('paymentMethodPage.form.errors.orderInvalid')
+      .min(0, 'paymentMethodPage.form.errors.orderInvalid'),
     is_active: z.boolean(),
     config: z.string().trim().refine(isJsonObject, 'paymentMethodPage.form.errors.configInvalid'),
   })
@@ -45,7 +48,10 @@ export const paymentCategorySchema = z.object({
     .min(1, 'paymentCategoryPage.form.errors.slugRequired')
     .transform((v) => v.replace(/-+$/, '')),
   icon_url: z.string(),
-  sort_order: z.coerce.number({ error: 'paymentCategoryPage.form.errors.orderInvalid' }).int('paymentCategoryPage.form.errors.orderInvalid'),
+  sort_order: z.coerce
+    .number({ error: 'paymentCategoryPage.form.errors.orderInvalid' })
+    .int('paymentCategoryPage.form.errors.orderInvalid')
+    .min(0, 'paymentCategoryPage.form.errors.orderInvalid'),
   is_active: z.boolean(),
 })
 

@@ -1506,7 +1506,7 @@
         "feeInvalid": "Use a number from 0 (percentages up to 100).",
         "amountInvalid": "Use an amount of 0 or more.",
         "maxBelowMin": "The maximum must be at least the minimum.",
-        "orderInvalid": "Use a whole number.",
+        "orderInvalid": "Use a whole number, 0 or more.",
         "configInvalid": "This isn’t a valid JSON object.",
         "methodRequired": "Choose a method.",
         "fullNameRequired": "Enter a display name."
@@ -1635,7 +1635,7 @@
       "errors": {
         "nameRequired": "Give the category a name.",
         "slugRequired": "Give the category a slug.",
-        "orderInvalid": "Use a whole number."
+        "orderInvalid": "Use a whole number, 0 or more."
       }
     },
     "methods": {

@@ -1476,7 +1476,7 @@
         "feeInvalid": "Gunakan angka mulai 0 (persentase maks 100).",
         "amountInvalid": "Gunakan nominal 0 atau lebih.",
         "maxBelowMin": "Maksimum harus sama atau lebih dari minimum.",
-        "orderInvalid": "Gunakan bilangan bulat.",
+        "orderInvalid": "Gunakan bilangan bulat 0 atau lebih.",
         "configInvalid": "Ini bukan objek JSON yang valid.",
         "methodRequired": "Pilih metode.",
         "fullNameRequired": "Masukkan nama tampilan."
@@ -1602,7 +1602,7 @@
       "errors": {
         "nameRequired": "Beri nama kategori.",
         "slugRequired": "Beri slug kategori.",
-        "orderInvalid": "Gunakan bilangan bulat."
+        "orderInvalid": "Gunakan bilangan bulat 0 atau lebih."
       }
     },
     "methods": {
