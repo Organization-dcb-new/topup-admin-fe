@@ -93,7 +93,7 @@ export function useUpdateProductPrice(onDone?: () => void) {
   })
 }
 
-/** Sets the image of every product of a game; the backend has no per-product image endpoint. */
+/** Sets the image of every product of a game, or only of the products in `product_ids`. */
 export function useChangeProductImageByGame(onDone?: () => void) {
   const queryClient = useQueryClient()
   return useMutation({

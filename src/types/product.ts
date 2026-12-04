@@ -50,10 +50,14 @@ export interface UpdateProductPricePayload {
   additional_percent: number
 }
 
-/** PATCH /products/by-game: sets the image of every product of one game; there is no per-product variant. */
+/**
+ * PATCH /products/by-game: sets the image of every product of one game, or only of `product_ids`
+ * (each must be a product of that game; an empty list is refused).
+ */
 export interface ChangeProductImageByGamePayload {
   game_id: string
   image: string
+  product_ids?: string[]
 }
 
 /** One row of GET /products/game/:id: a slim listing, not a full product. */
@@ -63,4 +67,6 @@ export interface ProductListing {
   provider_status: string
   /** The product's base (provider) price. */
   price: number
+  /** The product's own image; empty when it has none. */
+  image?: string
 }

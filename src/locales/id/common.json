@@ -3086,7 +3086,7 @@
     "noMatchTitle": "Tidak ada produk yang cocok",
     "noMatchBody": "Coba kata kunci lain atau kurangi filter.",
     "actions": {
-      "gameImage": "Gambar per game"
+      "gameImage": "Gambar produk"
     },
     "filters": {
       "searchPlaceholder": "Cari nama produk atau game",
@@ -3129,7 +3129,7 @@
       "margin": "Margin {{amount}} ({{percent}})",
       "loss": "Rugi {{amount}} ({{percent}}) per order",
       "editPrice": "Atur markup {{name}}",
-      "changeImage": "Ganti gambar produk {{game}}"
+      "changeImage": "Ganti gambar {{name}}"
     },
     "actor": {
       "admin": "Admin {{id}}",
@@ -3164,8 +3164,8 @@
     },
     "gameImage": {
       "eyebrow": "// Gambar produk",
-      "title": "Gambar per game",
-      "description": "Gambar produk diatur per game: semua produk di game yang dipilih akan memakai gambar ini.",
+      "title": "Gambar produk",
+      "description": "Pasang satu gambar untuk semua produk di sebuah game, atau pilih produk tertentu supaya gambarnya beda-beda.",
       "game": "Game",
       "gamePlaceholder": "Pilih game",
       "counting": "Menghitung produk…",
@@ -3179,8 +3179,28 @@
       "saving": "Menyimpan…",
       "errors": {
         "game": "Pilih game.",
-        "image": "Unggah gambar."
-      }
+        "image": "Unggah gambar.",
+        "products": "Pilih minimal satu produk."
+      },
+      "scope": "Terapkan ke",
+      "scopeOptions": {
+        "all": "Semua produk",
+        "pick": "Pilih produk"
+      },
+      "searchPlaceholder": "Cari produk",
+      "listLabel": "Produk di game ini",
+      "selected": "{{count}} dipilih",
+      "selectAll": "Pilih semua",
+      "selectShown": "Pilih yang tampil",
+      "clear": "Kosongkan",
+      "loading": "Memuat produk…",
+      "loadError": "Gagal memuat produk.",
+      "retry": "Coba lagi",
+      "empty": "Game ini belum punya produk.",
+      "noMatch": "Tidak ada produk yang cocok.",
+      "affectsPicked": "Mengganti gambar {{count}} produk yang dipilih.",
+      "mixed": "Beda-beda per produk",
+      "pickProductsFirst": "Pilih produk dulu"
     },
     "toasts": {
       "priceSaved": "Markup disimpan",

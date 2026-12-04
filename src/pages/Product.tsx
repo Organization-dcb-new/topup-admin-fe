@@ -152,7 +152,10 @@ export default function ProductPage() {
                       adminName={actor.kind === 'admin' ? adminNames.get(actor.detail) : undefined}
                       onPrice={() => setPriceTarget(product)}
                       onImage={() =>
-                        setImageTarget({ game: product.game?.id ? { id: product.game.id, name: product.game.name } : { id: product.game_id, name: '' } })
+                        setImageTarget({
+                          game: product.game?.id ? { id: product.game.id, name: product.game.name } : { id: product.game_id, name: '' },
+                          productId: product.id,
+                        })
                       }
                     />
                   )
@@ -269,8 +272,8 @@ function ProductRow({ product, order, adminName, onPrice, onImage }: ProductRowP
           <button
             type='button'
             onClick={onImage}
-            aria-label={t('productsPage.row.changeImage', { game: product.game?.name ?? '' })}
-            title={t('productsPage.row.changeImage', { game: product.game?.name ?? '' })}
+            aria-label={t('productsPage.row.changeImage', { name: product.name })}
+            title={t('productsPage.row.changeImage', { name: product.name })}
             className={`${iconButtonClass} hover:bg-cyan-50 hover:text-cyan-700 focus-visible:ring-brand-cyan/40`}
           >
             <ImagePlus className='size-4' aria-hidden />
