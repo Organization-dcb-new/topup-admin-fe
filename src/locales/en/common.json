@@ -168,8 +168,8 @@
       "scopePage": "Totals for this page only"
     },
     "filters": {
-      "searchPlaceholder": "Search payment no., channel or ID",
-      "searchHint": "Matches part of a payment number, channel or status. Paste a full transaction, order or payment-method ID to find it exactly.",
+      "searchPlaceholder": "Search payment no., email, phone, player ID, RRN, game…",
+      "searchHint": "One box for everything: payment no., transaction or order ID, email, phone, player ID, QRIS RRN, supplier TID, IP, referral code, amount (50rb, >50rb), status (paid, failed), method (qris), date (yesterday) or game name. Email, phone, player ID and IP must be typed in full.",
       "status": "Status",
       "allStatuses": "All statuses",
       "anyDate": "Any date",
@@ -204,6 +204,109 @@
       "pending": "Preparing file…",
       "success": "Export downloaded",
       "error": "Couldn't export transactions. Try again."
+    }
+  },
+  "transactionSearch": {
+    "termsLabel": "What the search understood",
+    "removeTerm": "Remove {{label}}",
+    "jumpHint": "Press Enter to open the transaction",
+    "matchedBy": "Matched on: {{fields}}",
+    "incomplete": {
+      "email": "Type the email in full: personal data is only matched exactly.",
+      "other": "Type personal data in full: email, phone, player ID and IP are only matched exactly."
+    },
+    "outsideRange_one": "{{formatted}} result outside the date range",
+    "outsideRange_other": "{{formatted}} results outside the date range",
+    "clearDates": "Clear the date filter",
+    "didYouMean": "Did you mean:",
+    "term": {
+      "identifier": "ID",
+      "status": "Status: {{value}}",
+      "orderStatus": "Delivery: {{value}}",
+      "notDelivered": "Not delivered to the supplier",
+      "method": "Method: {{value}}",
+      "date": "Date: {{value}}",
+      "amount": "Amount: {{value}}",
+      "amountCompare": "Amount {{op}} {{value}}",
+      "noCallback": "No callback",
+      "text": "Game/product: {{value}}"
+    },
+    "dateName": {
+      "today": "today",
+      "yesterday": "yesterday",
+      "this_week": "this week",
+      "this_month": "this month",
+      "last_7_days": "last 7 days",
+      "last_30_days": "last 30 days"
+    },
+    "match": {
+      "payment_id": "Transaction ID",
+      "order_id": "Order ID",
+      "payment_method_id": "Payment method ID",
+      "payment_number": "Payment no.",
+      "payment_number_part": "Part of payment no.",
+      "email": "Buyer email",
+      "phone": "Buyer phone",
+      "player_id": "Player ID",
+      "rrn": "QRIS RRN",
+      "va_number": "VA no.",
+      "tid": "Supplier TID",
+      "ip": "Buyer IP",
+      "referral_code": "Referral code",
+      "gateway_ref": "Gateway ref.",
+      "amount": "Amount",
+      "game": "Game/product",
+      "product_sku": "Product SKU"
+    },
+    "recent": {
+      "title": "Recent searches",
+      "clear": "Clear history"
+    },
+    "views": {
+      "button": "Views",
+      "builtIn": "Ready-made",
+      "notDelivered": "Paid but not delivered",
+      "failedToday": "Failed today",
+      "noCallback": "No callback",
+      "saved": "Saved in this browser",
+      "noneSaved": "None yet. Set some filters, name them and save.",
+      "saveCurrent": "Save this view",
+      "namePlaceholder": "Name, e.g. Failed QRIS",
+      "save": "Save",
+      "delete": "Delete view {{name}}",
+      "nothingToSave": "No filters are set, so there is nothing to save yet."
+    },
+    "stats": {
+      "open": "Search statistics",
+      "eyebrow": "// Search",
+      "title": "Search statistics ({{days}} days)",
+      "description": "How often admins searched the transaction list, by kind of search. Only the counts are recorded, never the search text.",
+      "searches": "Searches",
+      "zeroResults": "No results",
+      "zeroRate": "% no results",
+      "class": "Kind of search",
+      "empty": "No searches in the last {{days}} days.",
+      "error": "Couldn't load search statistics. The server may not support them yet.",
+      "retry": "Try again"
+    },
+    "classes": {
+      "uuid": "Full ID (UUID)",
+      "payment_number": "Payment no.",
+      "payment_number_part": "Part of payment no.",
+      "email": "Email",
+      "phone": "Phone",
+      "number": "Number (player ID, RRN, etc.)",
+      "code": "Code (TID, referral, gateway ref.)",
+      "ip": "IP address",
+      "amount": "Amount",
+      "text": "Game/product name",
+      "status": "Payment status",
+      "order_status": "Delivery status",
+      "method": "Payment method",
+      "date": "Date",
+      "amount_range": "Amount range",
+      "no_callback": "No callback",
+      "incomplete": "Incomplete personal data"
     }
   },
   "paymentStatus": {
@@ -345,10 +448,11 @@
     "pageSize_one": "{{count}} per page",
     "pageSize_other": "{{count}} per page",
     "refresh": "Refresh",
-    "searchPlaceholder": "Find on this page: product, SKU or ID",
+    "searchPlaceholder": "Search orders: payment no., email, player ID, game…",
+    "searchHint": "Searches every order, the same way as the Transactions page: payment no., email, phone, player ID, RRN, TID, game name, status or date. Email, phone, player ID and IP must be typed in full.",
     "stateLabel": "Provider response on this page",
     "stateAll": "All",
-    "pageOnlyHint": "Search and status only filter the page shown.",
+    "pageOnlyHint": "The provider-response filter only narrows the page shown.",
     "provider": {
       "accepted": "Accepted",
       "rejected": "Rejected",
@@ -357,6 +461,8 @@
     "rangeNewest": "{{from}}–{{to}} of {{total}}, newest first",
     "rangeOldest": "{{from}}–{{to}} of {{total}}, oldest first",
     "noMatch": "Nothing on this page matches. Try another page or clear the filter.",
+    "noSearchMatchTitle": "No orders match",
+    "noSearchMatchBody": "Try other words, or type the email, phone or player ID in full.",
     "unnamed": "Unnamed product",
     "openDetail": "Open details for {{name}}",
     "hasVoucher": "This item has a voucher code",

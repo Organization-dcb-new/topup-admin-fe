@@ -7,12 +7,24 @@ import { formatCurrency } from '@/lib/format'
 import { cn } from '@/lib/utils'
 import type { Payment, TransactionRowState } from '@/types/transaction'
 import { ChannelChip, CopyValueButton, PaymentStatusChip, ProviderStatusChip } from './TransactionParts'
+import { findFragment, matchedByText } from './transaction-search'
 
 /** Desktop columns, shared by the header and every row. */
 const columns = 'lg:grid-cols-[7.5rem_minmax(0,1fr)_8.5rem_10.5rem_7rem_1rem]'
 
+interface TransactionListProps {
+  rows: Payment[]
+  busy?: boolean
+  /** A search is on: rows say which column it matched (`matched_by`). */
+  searching?: boolean
+  /** Part of a payment number that was searched for; marked in rows that matched on it. */
+  highlight?: string
+  /** The list's URL query, handed to the detail so its back link returns to the same list. */
+  listSearch?: string
+}
+
 /** Dense transaction rows; each opens the detail and hands it what only the list knows. */
-export function TransactionList({ rows, busy }: { rows: Payment[]; busy?: boolean }) {
+export function TransactionList({ rows, busy, searching, highlight, listSearch }: TransactionListProps) {
   const { t } = useTranslation('common')
   return (
     <div className='bg-white hud-clip'>
@@ -31,20 +43,38 @@ export function TransactionList({ rows, busy }: { rows: Payment[]; busy?: boolea
       </div>
       <ul className='divide-y divide-slate-100' aria-busy={busy}>
         {rows.map((row, index) => (
-          <TransactionRow key={row.id} row={row} order={index} />
+          <TransactionRow
+            key={row.id}
+            row={row}
+            order={index}
+            searching={searching}
+            highlight={highlight}
+            listSearch={listSearch}
+          />
         ))}
       </ul>
     </div>
   )
 }
 
-function TransactionRow({ row, order }: { row: Payment; order: number }) {
+interface TransactionRowProps {
+  row: Payment
+  order: number
+  searching?: boolean
+  highlight?: string
+  listSearch?: string
+}
+
+function TransactionRow({ row, order, searching, highlight, listSearch }: TransactionRowProps) {
   const { t } = useTranslation('common')
-  const state: { row: TransactionRowState } = {
+  const state: { row: TransactionRowState; search?: string } = {
     row: { id: row.id, margin: row.margin, status_provider: row.status_provider, app_name: row.app_name },
+    search: listSearch || undefined,
   }
   const margin = row.margin ?? 0
   const number = row.payment_number || row.id
+  const matched = searching ? matchedByText(row.matched_by, t) : ''
+  const marked = highlight && row.matched_by?.includes('payment_number_part') ? findFragment(number, highlight) : null
 
   return (
     <li
@@ -73,13 +103,30 @@ function TransactionRow({ row, order }: { row: Payment; order: number }) {
             {row.app_name || t('transactionPage.row.unknownGame')}
           </p>
           <div className='flex min-w-0 items-center gap-0.5'>
-            <span className='truncate font-mono text-xs text-slate-500'>{number}</span>
+            <span className='truncate font-mono text-xs text-slate-500'>
+              {marked ? (
+                <>
+                  {number.slice(0, marked[0])}
+                  <mark className='rounded-sm bg-amber-200/70 px-px text-slate-900'>{number.slice(marked[0], marked[1])}</mark>
+                  {number.slice(marked[1])}
+                </>
+              ) : (
+                number
+              )}
+            </span>
             <CopyValueButton
               value={number}
               label={t('transactionPage.row.paymentNumber')}
               className='pointer-events-auto relative z-10 size-6 transition-opacity lg:opacity-0 lg:group-hover:opacity-100 lg:focus-visible:opacity-100'
             />
           </div>
+          {matched && (
+            <p className='mt-0.5 flex min-w-0'>
+              <span className='truncate rounded bg-brand-purple/[0.07] px-1.5 py-0.5 text-[10px] font-medium text-brand-purple'>
+                {t('transactionSearch.matchedBy', { fields: matched })}
+              </span>
+            </p>
+          )}
         </div>
 
         <div className='text-right lg:hidden'>

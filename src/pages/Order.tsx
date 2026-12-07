@@ -9,9 +9,12 @@ import { HudPagination } from '@/components/Layout/hud-pagination'
 import { OrderDetailDialog } from '@/components/Order/OrderDetailDialog'
 import { ProviderStatusChip } from '@/components/Order/OrderParts'
 import { orderItemTotal, pageRange, providerState, type ProviderState } from '@/components/Order/order-utils'
+import { TransactionSearchTerms } from '@/components/Transaction/TransactionSearchTerms'
+import { removeSearchTokens } from '@/components/Transaction/transaction-filters'
 import { Input } from '@/components/ui/input'
 import { Segmented } from '@/components/ui/segmented'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
+import { useDebounce } from '@/hooks/useDebounce'
 import { useGetOrderItems } from '@/hooks/useOrderItem'
 import { formatCurrency } from '@/lib/format'
 import { cn } from '@/lib/utils'
@@ -22,15 +25,26 @@ type StateFilter = 'all' | ProviderState
 
 export default function OrderPages() {
   const { t, i18n } = useTranslation('common')
-  const [page, setPage] = useState(1)
   const [limit, setLimit] = useState<number>(PAGE_SIZES[0])
   const [sort, setSort] = useState<OrderSort>('newest')
-  // The API has no search or status filter, so these only narrow the page that's loaded.
+  // The search runs on the backend, across every order; the provider-state filter only narrows the
+  // page that's loaded (the API has no such filter).
   const [search, setSearch] = useState('')
+  const settledSearch = useDebounce(search.trim(), 250)
+  // A page only counts for the search it was picked in, so a new search starts from the first page
+  // once it settles (resetting on each keystroke would first ask for page 1 of the old search).
+  const [paging, setPaging] = useState({ search: '', page: 1 })
+  const page = paging.search === settledSearch ? paging.page : 1
+  const setPage = (next: number) => setPaging({ search: settledSearch, page: next })
   const [state, setState] = useState<StateFilter>('all')
   const [selected, setSelected] = useState<OrderItem | null>(null)
 
-  const { rows, total, totalPages, isLoading, isError, isFetching, isPlaceholderData, refetch } = useGetOrderItems(page, limit, sort)
+  const { rows, total, totalPages, terms, isLoading, isError, isFetching, isPlaceholderData, refetch } = useGetOrderItems(
+    page,
+    limit,
+    sort,
+    settledSearch
+  )
   const locale = i18n.language.startsWith('id') ? 'id-ID' : 'en-US'
 
   const counts = useMemo(() => {
@@ -39,13 +53,8 @@ export default function OrderPages() {
     return c
   }, [rows])
 
-  const query = search.trim().toLowerCase()
-  const visible = rows.filter(
-    (row) =>
-      (state === 'all' || providerState(row.status_provider) === state) &&
-      (!query || [row.product_name, row.product_sku, row.id, row.product_id].some((v) => v?.toLowerCase().includes(query)))
-  )
-  const narrowed = state !== 'all' || !!query
+  const visible = rows.filter((row) => state === 'all' || providerState(row.status_provider) === state)
+  const narrowed = state !== 'all'
   const range = total !== undefined ? pageRange(sort, page, limit, total, rows.length) : null
 
   return (
@@ -111,7 +120,7 @@ export default function OrderPages() {
             </div>
 
             <div className='flex flex-col gap-3 border-t border-slate-100 pt-3 lg:flex-row lg:items-center'>
-              <div className='group relative lg:w-80'>
+              <div className='group relative lg:w-96'>
                 <span className='pointer-events-none absolute inset-y-0 left-0 flex w-10 items-center justify-center text-slate-400 group-focus-within:text-brand-purple'>
                   <Search className='size-4' aria-hidden />
                 </span>
@@ -120,6 +129,9 @@ export default function OrderPages() {
                   onChange={(e) => setSearch(e.target.value)}
                   placeholder={t('orderPage.searchPlaceholder')}
                   aria-label={t('orderPage.searchPlaceholder')}
+                  title={t('orderPage.searchHint')}
+                  autoComplete='off'
+                  spellCheck={false}
                   className={cn(hudInputClass, 'h-10 bg-white pl-10 text-sm')}
                 />
               </div>
@@ -147,6 +159,13 @@ export default function OrderPages() {
               </div>
               <p className='text-xs text-slate-400 lg:ml-auto'>{t('orderPage.pageOnlyHint')}</p>
             </div>
+            {search.trim() && (
+              <TransactionSearchTerms
+                terms={terms}
+                onRemove={(term) => setSearch(removeSearchTokens(search, term.tokens ?? []))}
+                stale={isPlaceholderData || settledSearch !== search.trim()}
+              />
+            )}
           </div>
         </div>
 
@@ -171,8 +190,12 @@ export default function OrderPages() {
             <span className='mb-4 grid size-14 place-items-center bg-linear-to-br from-brand-purple to-brand-cyan text-white hud-clip-sm'>
               <ListOrdered className='size-6' aria-hidden />
             </span>
-            <h2 className='font-display text-xl font-bold text-slate-900'>{t('orderPage.emptyTitle')}</h2>
-            <p className='mt-1 max-w-sm text-sm text-slate-500'>{t('orderPage.emptyBody')}</p>
+            <h2 className='font-display text-xl font-bold text-slate-900'>
+              {settledSearch ? t('orderPage.noSearchMatchTitle') : t('orderPage.emptyTitle')}
+            </h2>
+            <p className='mt-1 max-w-sm text-sm text-slate-500'>
+              {settledSearch ? t('orderPage.noSearchMatchBody') : t('orderPage.emptyBody')}
+            </p>
           </div>
         ) : (
           !isError &&

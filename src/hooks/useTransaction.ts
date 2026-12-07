@@ -7,21 +7,26 @@ import type {
   TransactionListFilters,
   TransactionReveal,
   TransactionAdminAction,
+  TransactionSearchStats,
 } from '@/types/transaction'
-import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { keepPreviousData, queryOptions, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { isAxiosError } from 'axios'
 import toast from 'react-hot-toast'
 
 export const transactionsQueryKey = ['transactions'] as const
 
-/** Fills the transactions page's search once, e.g. from the command palette's "see all". */
+/** The transactions page keeps its search in this URL param; the command palette's "see all" links to it. */
 export const TRANSACTION_SEARCH_PARAM = 'search'
 
 function pickNonEmpty(params: Record<string, string | number | undefined>) {
   return Object.fromEntries(Object.entries(params).filter(([, v]) => v !== undefined && v !== ''))
 }
 
-export const useGetTransactions = (filters: TransactionListFilters, refetchInterval: number | false = 10_000) => {
+/**
+ * The list request for one set of filters. Shared by the page's query and by Enter in the search box,
+ * which asks for the exact text at once and so must land in the same cache entry.
+ */
+export function transactionsQueryOptions(filters: TransactionListFilters) {
   const params = pickNonEmpty({
     page: filters.page,
     limit: filters.limit,
@@ -35,14 +40,22 @@ export const useGetTransactions = (filters: TransactionListFilters, refetchInter
     price_below: filters.priceBelow,
     price: filters.price,
     no_callback: filters.noCallback ? 'true' : undefined,
+    cursor: filters.cursor,
   })
 
-  return useQuery({
+  return queryOptions({
     queryKey: [...transactionsQueryKey, params],
-    queryFn: async (): Promise<PaymentResponse> => {
-      const res = await api.get('/transactions', { params })
+    // The signal lets react-query cancel a request whose search was typed over before it answered.
+    queryFn: async ({ signal }): Promise<PaymentResponse> => {
+      const res = await api.get('/transactions', { params, signal })
       return res.data
     },
+  })
+}
+
+export const useGetTransactions = (filters: TransactionListFilters, refetchInterval: number | false = 10_000) =>
+  useQuery({
+    ...transactionsQueryOptions(filters),
     // Keep the current page on screen while a new filter or page loads.
     placeholderData: keepPreviousData,
     // Auto refresh retries anyway; one retry keeps a failure from hiding behind a skeleton for seconds.
@@ -50,7 +63,19 @@ export const useGetTransactions = (filters: TransactionListFilters, refetchInter
     refetchInterval,
     refetchIntervalInBackground: false,
   })
-}
+
+/** How the list's search was used over the last `days` days; asked only while the dialog is open. */
+export const useTransactionSearchStats = (days: number, enabled: boolean) =>
+  useQuery({
+    queryKey: ['transaction-search-stats', days],
+    queryFn: async (): Promise<TransactionSearchStats> => {
+      const res = await api.get('/transactions/search-stats', { params: { days } })
+      return res.data.data
+    },
+    enabled,
+    staleTime: 60_000,
+    retry: false,
+  })
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 

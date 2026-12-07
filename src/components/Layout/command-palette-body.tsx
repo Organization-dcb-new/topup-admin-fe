@@ -14,6 +14,7 @@ import {
 import { GameThumb } from '@/components/Games/GameParts'
 import { PaymentStatusChip } from '@/components/Transaction/TransactionParts'
 import { formatChannel } from '@/components/Transaction/transaction-meta'
+import { matchedByText } from '@/components/Transaction/transaction-search'
 import { MENU_KEYWORDS, PAGE_ACTIONS } from '@/constants/command-palette'
 import type { SidebarMenu, SidebarSection } from '@/constants/sidebar-menu'
 import { GLOBAL_SEARCH_MIN_LENGTH, useGlobalSearch, type GlobalSearchSource } from '@/hooks/useGlobalSearch'
@@ -432,6 +433,8 @@ function EntryItem({ entry }: { entry: Entry }) {
 }
 
 function TransactionRow({ payment }: { payment: Payment }) {
+  const { t } = useTranslation('common')
+  const matched = matchedByText(payment.matched_by, t)
   return (
     <>
       <IconTile icon={PiReceiptDuotone} />
@@ -446,6 +449,11 @@ function TransactionRow({ payment }: { payment: Payment }) {
             formatBackendDateTime(payment.created_at, 'dd MMM yyyy, HH:mm'),
           ].join(' · ')}
         </span>
+        {matched && (
+          <span className='block truncate text-[11px] font-medium text-brand-purple'>
+            {t('transactionSearch.matchedBy', { fields: matched })}
+          </span>
+        )}
       </span>
       <PaymentStatusChip status={payment.status} className='shrink-0' />
     </>
