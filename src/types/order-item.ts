@@ -1,4 +1,5 @@
 import type { PaginationMeta } from './game'
+import type { SearchTerm } from './transaction'
 
 /** One line of an order, as GET /orders/order-item returns it. */
 export interface OrderItem {
@@ -23,7 +24,8 @@ export interface OrderItemListResponse {
   data: OrderItem[]
   message: string
   status: string
-  meta: PaginationMeta
+  /** `search`: how the backend read the search box; older backends do not send it. */
+  meta: PaginationMeta & { search?: { terms: SearchTerm[] } }
 }
 
 export type OrderSort = 'newest' | 'oldest'

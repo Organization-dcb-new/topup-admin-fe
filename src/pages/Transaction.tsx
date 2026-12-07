@@ -1,7 +1,9 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { useNavigate, useSearchParams } from 'react-router-dom'
+import { useQueryClient } from '@tanstack/react-query'
 import { format } from 'date-fns'
 import { useTranslation } from 'react-i18next'
-import { FileDown, ReceiptText, RefreshCw, RotateCcw } from 'lucide-react'
+import { CalendarX, ChartColumn, FileDown, ReceiptText, RefreshCw, RotateCcw } from 'lucide-react'
 
 import { AuthAlert } from '@/components/Auth/AuthPanel'
 import { Can } from '@/components/Auth/Can'
@@ -11,15 +13,30 @@ import { HudPagination } from '@/components/Layout/hud-pagination'
 import { TransactionExportDialog } from '@/components/Transaction/TransactionExportDialog'
 import { TransactionFilterBar } from '@/components/Transaction/TransactionFilterBar'
 import { TransactionList } from '@/components/Transaction/TransactionList'
+import { TransactionSearchStatsDialog } from '@/components/Transaction/TransactionSearchStatsDialog'
 import { TransactionStats } from '@/components/Transaction/TransactionStats'
 import { computeStats } from '@/components/Transaction/transaction-meta'
-import { EMPTY_FILTERS, hasAnyFilter, toListQuery, type TransactionFilterState } from '@/components/Transaction/transaction-filters'
+import {
+  EMPTY_FILTERS,
+  advancedCount,
+  filterQuery,
+  filtersFromParams,
+  filtersToParams,
+  hasAnyFilter,
+  pageFromParams,
+  removeSearchTokens,
+  toListQuery,
+  withFilterParams,
+  type TransactionFilterState,
+} from '@/components/Transaction/transaction-filters'
+import { rememberSearch } from '@/components/Transaction/transaction-search'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { PERM } from '@/constants/permissions'
-import { useDebounce } from '@/hooks/useDebounce'
-import { TRANSACTION_SEARCH_PARAM, useGetTransactions } from '@/hooks/useTransaction'
+import { useDebounce, useFlushableDebounce } from '@/hooks/useDebounce'
+import { transactionsQueryOptions, useGetTransactions } from '@/hooks/useTransaction'
 import { usePageActions } from '@/hooks/useUrlIntent'
 import { cn } from '@/lib/utils'
+import type { SearchTerm } from '@/types/transaction'
 
 const PAGE_SIZE = 20
 /** Auto-refresh choices; 0 turns it off. */
@@ -29,47 +46,117 @@ const REFRESH_OPTIONS = [
   { ms: 30_000, key: 's30' },
   { ms: 60_000, key: 'm1' },
 ] as const
+/** Typed values settle this long before they reach the backend. */
+const TYPING_DEBOUNCE_MS = 250
+/** Auto refresh holds off this long after the last keystroke in the search box. */
+const TYPING_PAUSE_MS = 3_000
+/** Enter reuses list results this fresh instead of asking again. */
+const JUMP_FRESH_MS = 10_000
+
+/** Filters changed by typing (or by picking a range, two clicks) keep one history entry instead of one per change. */
+const TYPED_FILTERS: (keyof TransactionFilterState)[] = ['search', 'priceAbove', 'priceBelow', 'price', 'range']
 
 export default function TransactionPage() {
   const { t, i18n } = useTranslation('common')
-  const [filters, setFilters] = useState<TransactionFilterState>(EMPTY_FILTERS)
-  const [page, setPage] = useState(1)
-  const [advancedOpen, setAdvancedOpen] = useState(false)
+  const navigate = useNavigate()
+  const queryClient = useQueryClient()
+  // Filters live in the URL, so a reload, Back and a shared link all show the same list; the command
+  // palette's "see all results" lands here with `?search=`.
+  const [params, setParams] = useSearchParams()
+  const filters = filtersFromParams(params)
+  const page = pageFromParams(params)
+  const [advancedOpen, setAdvancedOpen] = useState(() => advancedCount(filters) > 0)
   const [refreshMs, setRefreshMs] = useState(10_000)
   const [exportOpen, setExportOpen] = useState(false)
   const [exportSession, setExportSession] = useState(0)
+  const [statsOpen, setStatsOpen] = useState(false)
+  // The backend's keyset cursor for one page of one filter set; see goToPage.
+  const [cursorAt, setCursorAt] = useState<{ key: string; cursor: string } | null>(null)
+  const searchInputRef = useRef<HTMLInputElement>(null)
 
   // Typed values settle before they reach the backend.
-  const search = useDebounce(filters.search, 400)
-  const priceAbove = useDebounce(filters.priceAbove, 400)
-  const priceBelow = useDebounce(filters.priceBelow, 400)
-  const price = useDebounce(filters.price, 400)
-  const query = toListQuery({ ...filters, search, priceAbove, priceBelow, price }, page, PAGE_SIZE)
+  const [search, flushSearch] = useFlushableDebounce(filters.search, TYPING_DEBOUNCE_MS)
+  const priceAbove = useDebounce(filters.priceAbove, TYPING_DEBOUNCE_MS)
+  const priceBelow = useDebounce(filters.priceBelow, TYPING_DEBOUNCE_MS)
+  const price = useDebounce(filters.price, TYPING_DEBOUNCE_MS)
+  const settled = { ...filters, search, priceAbove, priceBelow, price }
+  // Trails the box by a few seconds. While the two differ the admin is typing, and an auto refresh
+  // would only redraw the list under their hands.
+  const lingering = useDebounce(filters.search, TYPING_PAUSE_MS)
+  const typing = lingering !== filters.search
 
-  const { data, isLoading, isError, isFetching, isPlaceholderData, refetch, dataUpdatedAt } = useGetTransactions(query, refreshMs || false)
+  const listKey = filtersToParams(settled).toString()
+  const cursor = cursorAt?.key === `${listKey}#${page}` ? cursorAt.cursor : undefined
+  const query = toListQuery(settled, page, PAGE_SIZE, cursor)
+
+  const { data, isLoading, isError, isFetching, isPlaceholderData, refetch, dataUpdatedAt } = useGetTransactions(
+    query,
+    typing ? false : refreshMs || false
+  )
   const rows = data?.data ?? []
   const total = data?.meta?.total_data ?? 0
+  const searchMeta = data?.meta?.search
   const filtered = hasAnyFilter(filters)
   const locale = i18n.resolvedLanguage
+  const listSearch = params.toString()
+  const searchSettled = search === filters.search
+  const highlight = searchMeta?.terms?.find(
+    (term) => term.type === 'identifier' && term.kinds?.includes('payment_number_part')
+  )?.value
+  const outsideRange = searchMeta?.outside_range ?? 0
+  const suggestion = searchMeta?.suggestion
+
+  // A search the admin stayed on is worth offering again.
+  useEffect(() => {
+    rememberSearch(lingering)
+  }, [lingering])
 
   // Any filter change starts from the first page again.
-  const change = (patch: Partial<TransactionFilterState>) => {
-    setFilters((current) => ({ ...current, ...patch }))
-    setPage(1)
+  const update = (patch: Partial<TransactionFilterState>, replace = false) =>
+    setParams((prev) => withFilterParams(prev, { ...filtersFromParams(prev), ...patch }), { replace })
+  const change = (patch: Partial<TransactionFilterState>) =>
+    update(
+      patch,
+      Object.keys(patch).every((key) => TYPED_FILTERS.includes(key as keyof TransactionFilterState))
+    )
+  const reset = () => setParams((prev) => withFilterParams(prev, EMPTY_FILTERS))
+  const applyView = (viewQuery: string) =>
+    setParams((prev) => withFilterParams(prev, filtersFromParams(new URLSearchParams(viewQuery))))
+  const removeTerm = (term: SearchTerm) => update({ search: removeSearchTokens(filters.search, term.tokens ?? []) })
+
+  const goToPage = (next: number) => {
+    // Only the very next page of what is on screen goes by the backend's cursor, which keeps it steady
+    // while new payments arrive; any other jump goes by page number.
+    const nextCursor = next === page + 1 && !isPlaceholderData ? data?.meta?.next_cursor : undefined
+    setCursorAt(nextCursor ? { key: `${listKey}#${next}`, cursor: nextCursor } : null)
+    setParams((prev) => withFilterParams(prev, filtersFromParams(prev), next))
   }
-  const reset = () => {
-    setFilters(EMPTY_FILTERS)
-    setPage(1)
+
+  /** Enter: when the search found exactly one transaction by a unique identifier, open it. */
+  const submitSearch = async () => {
+    const text = filters.search
+    if (!text.trim()) return
+    rememberSearch(text)
+    flushSearch()
+    // The very request the list makes for this text once it settles, so both share one answer.
+    const exact = text.trim() === search.trim() ? query : { ...query, search: text.trim(), cursor: undefined }
+    try {
+      const res = await queryClient.fetchQuery({ ...transactionsQueryOptions(exact), staleTime: JUMP_FRESH_MS })
+      const target = res.meta?.search?.jump_to
+      // The admin may have typed on while it loaded; the answer only counts for the text Enter was pressed on.
+      if (target && searchInputRef.current?.value === text) {
+        navigate(`/transactions/${target}`, { state: { search: listSearch } })
+      }
+    } catch {
+      // The list's own query shows the failure.
+    }
   }
+
   const openExport = () => {
     setExportSession((n) => n + 1)
     setExportOpen(true)
   }
-  // The command palette's "see all results" lands here with the term in `?search=`.
-  usePageActions(
-    { export: { permission: PERM.transactionExport, run: openExport } },
-    { [TRANSACTION_SEARCH_PARAM]: (search) => change({ search }) }
-  )
+  usePageActions({ export: { permission: PERM.transactionExport, run: openExport } })
 
   return (
     <DashboardLayout>
@@ -108,6 +195,15 @@ export default function TransactionPage() {
             >
               <RefreshCw className={cn('size-4', isFetching && 'animate-spin')} aria-hidden />
             </button>
+            <button
+              type='button'
+              onClick={() => setStatsOpen(true)}
+              aria-label={t('transactionSearch.stats.open')}
+              title={t('transactionSearch.stats.open')}
+              className='grid size-9 place-items-center rounded-md border border-slate-200 bg-white text-slate-600 transition-colors hover:text-brand-purple'
+            >
+              <ChartColumn className='size-4' aria-hidden />
+            </button>
             <Can permission={PERM.transactionExport}>
               <button
                 type='button'
@@ -121,7 +217,21 @@ export default function TransactionPage() {
           </div>
         </header>
 
-        <TransactionFilterBar value={filters} onChange={change} onReset={reset} advancedOpen={advancedOpen} onAdvancedOpenChange={setAdvancedOpen} />
+        <TransactionFilterBar
+          value={filters}
+          onChange={change}
+          onReset={reset}
+          advancedOpen={advancedOpen}
+          onAdvancedOpenChange={setAdvancedOpen}
+          onSubmitSearch={() => void submitSearch()}
+          searchInputRef={searchInputRef}
+          terms={searchMeta?.terms}
+          termsStale={isPlaceholderData || !searchSettled}
+          onRemoveTerm={removeTerm}
+          jumpReady={!!searchMeta?.jump_to && !isPlaceholderData && searchSettled}
+          viewQuery={filterQuery(params)}
+          onApplyView={applyView}
+        />
 
         {(isLoading || data) && <TransactionStats stats={computeStats(data?.meta, rows)} loading={isLoading} />}
 
@@ -151,7 +261,13 @@ export default function TransactionPage() {
               })}
             </p>
             <div className={cn('bg-slate-200/80 p-px transition-opacity duration-300 hud-clip', isPlaceholderData && 'opacity-60')}>
-              <TransactionList rows={rows} busy={isFetching} />
+              <TransactionList
+                rows={rows}
+                busy={isFetching}
+                searching={!!search.trim()}
+                highlight={highlight}
+                listSearch={listSearch}
+              />
             </div>
           </section>
         ) : (
@@ -164,6 +280,35 @@ export default function TransactionPage() {
                 {filtered ? t('transactionPage.noMatchTitle') : t('transactionPage.emptyTitle')}
               </h2>
               <p className='mt-1 max-w-sm text-sm text-slate-500'>{filtered ? t('transactionPage.noMatchBody') : t('transactionPage.emptyBody')}</p>
+              {filtered && (outsideRange > 0 || suggestion?.search) && (
+                <div className='mt-5 flex flex-col items-center gap-2'>
+                  {outsideRange > 0 && (
+                    <p className='flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-sm text-slate-600'>
+                      {t('transactionSearch.outsideRange', { count: outsideRange, formatted: outsideRange.toLocaleString(locale) })}
+                      <button
+                        type='button'
+                        onClick={() => update({ range: undefined })}
+                        className='inline-flex h-8 items-center gap-1.5 rounded-md bg-brand-purple/10 px-3 text-sm font-medium text-brand-purple transition-colors hover:bg-brand-purple/15'
+                      >
+                        <CalendarX className='size-4' aria-hidden />
+                        {t('transactionSearch.clearDates')}
+                      </button>
+                    </p>
+                  )}
+                  {suggestion?.search && (
+                    <p className='text-sm text-slate-600'>
+                      {t('transactionSearch.didYouMean')}{' '}
+                      <button
+                        type='button'
+                        onClick={() => update({ search: suggestion.search })}
+                        className='font-semibold text-brand-purple underline decoration-brand-purple/30 underline-offset-2 transition-colors hover:decoration-brand-purple'
+                      >
+                        {suggestion.game || suggestion.search}
+                      </button>
+                    </p>
+                  )}
+                </div>
+              )}
               {filtered && (
                 <button
                   type='button'
@@ -178,7 +323,7 @@ export default function TransactionPage() {
           )
         )}
 
-        <HudPagination page={page} totalPages={data?.meta?.total_page ?? 1} onChange={setPage} />
+        <HudPagination page={page} totalPages={data?.meta?.total_page ?? 1} onChange={goToPage} />
       </div>
 
       <TransactionExportDialog
@@ -188,6 +333,7 @@ export default function TransactionPage() {
         defaults={{ range: filters.range, status: filters.status, paymentMethodId: filters.paymentMethodId }}
         hasUnsupportedFilters={!!(filters.search.trim() || filters.gameId || filters.priceAbove || filters.priceBelow || filters.price || filters.noCallback)}
       />
+      <TransactionSearchStatsDialog open={statsOpen} onOpenChange={setStatsOpen} />
     </DashboardLayout>
   )
 }

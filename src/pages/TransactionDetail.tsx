@@ -27,8 +27,11 @@ export default function TransactionDetailPage() {
   const { can } = usePermissions()
 
   // Only trust what the list handed over for this very transaction.
-  const passed = (location.state as { row?: TransactionRowState } | null)?.row
+  const handed = location.state as { row?: TransactionRowState; search?: string } | null
+  const passed = handed?.row
   const row = passed?.id === paymentId ? passed : undefined
+  // Back to the list as it was left: its filters live in the URL query.
+  const backTo = handed?.search ? `/transactions?${handed.search}` : '/transactions'
   const valid = isTransactionId(paymentId)
   const live = isInFlight(data)
   const reveal = useRevealControls(paymentId ?? '', data)
@@ -38,7 +41,7 @@ export default function TransactionDetailPage() {
       <div className='mx-auto max-w-6xl space-y-6'>
         <div className='flex items-center justify-between gap-3'>
           <Link
-            to='/transactions'
+            to={backTo}
             className='group inline-flex items-center gap-1.5 font-display text-[11px] font-semibold uppercase tracking-[0.2em] text-slate-500 transition-colors hover:text-brand-purple'
           >
             <ArrowLeft className='size-3.5 transition-transform duration-300 ease-hud group-hover:-translate-x-0.5' aria-hidden />

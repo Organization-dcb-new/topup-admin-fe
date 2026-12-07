@@ -28,6 +28,73 @@ export interface Payment {
   earnings?: number;
   guide: PaymentGuide;
   created_at: string;
+  /**
+   * Which column(s) the list's search matched for this row, e.g. `email` or `rrn` (keys as in
+   * `SearchMatchKey`). Only sent while a search is active; older backends never send it.
+   */
+  matched_by?: string[];
+}
+
+/** Columns the transaction search can match a payment on (`matched_by`, an identifier term's `kinds`). */
+export type SearchMatchKey =
+  | 'payment_id'
+  | 'order_id'
+  | 'payment_method_id'
+  | 'payment_number'
+  | 'payment_number_part'
+  | 'email'
+  | 'phone'
+  | 'player_id'
+  | 'rrn'
+  | 'va_number'
+  | 'tid'
+  | 'ip'
+  | 'referral_code'
+  | 'gateway_ref'
+  | 'amount'
+  | 'game'
+  | 'product_sku'
+
+export type SearchTermType =
+  | 'identifier'
+  | 'status'
+  | 'order_status'
+  | 'method'
+  | 'date'
+  | 'amount'
+  | 'no_callback'
+  | 'text'
+  | 'incomplete'
+
+/** One thing the backend understood in the search box, e.g. a status word or an email. */
+export interface SearchTerm {
+  /** Newer backends may add types; render unknown ones by their value. */
+  type: SearchTermType | (string & {})
+  /**
+   * identifier: the normalised identifier; status/order_status/method: an upper-case code; date:
+   * `YYYY-MM-DD..YYYY-MM-DD` (inclusive, WIB); amount: a number; no_callback: "true"; text: the words;
+   * incomplete: what was typed only in part ("email").
+   */
+  value: string
+  /** The exact pieces of the typed text this term came from; deleting them from the box removes the term. */
+  tokens: string[]
+  /** identifier: the columns tried. */
+  kinds?: string[]
+  /** amount: how the amount compares. */
+  op?: '=' | '>=' | '<=' | '>' | '<'
+  /** date: the named period, or `range` for typed dates. */
+  name?: 'today' | 'yesterday' | 'this_week' | 'this_month' | 'last_7_days' | 'last_30_days' | 'range' | (string & {})
+}
+
+/** How the backend read the search box (`meta.search`); older backends do not send it. */
+export interface TransactionSearchMeta {
+  terms: SearchTerm[]
+  /** A payment id: exactly one payment matched, on a unique identifier. Enter opens it. */
+  jump_to?: string
+  /** No results inside the date range, but this many without it. */
+  outside_range?: number
+  /** No results: the closest game name, and the whole search rewritten with it. */
+  suggestion?: { game: string; search: string }
 }
 
 export interface TransactionPaginationMeta extends PaginationMeta {
@@ -35,6 +102,18 @@ export interface TransactionPaginationMeta extends PaginationMeta {
   total_paid_count?: number
   total_margin?: number
   success_rate?: number
+  /** Opaque keyset cursor for the page after this one; sent back as `cursor`. Older backends do not send it. */
+  next_cursor?: string
+  search?: TransactionSearchMeta
+}
+
+/** GET /transactions/search-stats: how the list's search was used, as counts only (no query text is stored). */
+export interface TransactionSearchStats {
+  days: number
+  searches: number
+  zero_results: number
+  /** What kind of thing was searched for (uuid, email, text, …), most searched first. */
+  classes: { class: string; searches: number; zero_results: number }[]
 }
 
 export interface PaymentResponse {
@@ -82,6 +161,8 @@ export interface TransactionListFilters {
   price?: string
   /** Only paid Paylabs payments whose callback never came (the status query settled them). */
   noCallback?: boolean
+  /** The previous page's `meta.next_cursor`: read the page right after it instead of using an offset. */
+  cursor?: string
 }
 
 /** GET /transactions/export-csv query. */

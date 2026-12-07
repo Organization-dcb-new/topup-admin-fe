@@ -1,14 +1,18 @@
+import type { Ref } from 'react'
 import { useTranslation } from 'react-i18next'
-import { RotateCcw, Search, SlidersHorizontal } from 'lucide-react'
+import { RotateCcw, SlidersHorizontal } from 'lucide-react'
 
-import { hudInputClass } from '@/components/Auth/hud-styles'
 import { DateRangeFilter } from '@/components/ui/date-range-filter'
 import { Input } from '@/components/ui/input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { PERM } from '@/constants/permissions'
 import { usePermissions } from '@/hooks/usePermissions'
 import { cn } from '@/lib/utils'
+import type { SearchTerm } from '@/types/transaction'
 import { GameField, PaymentMethodField } from './TransactionPickers'
+import { TransactionSearchBox } from './TransactionSearchBox'
+import { TransactionSearchTerms } from './TransactionSearchTerms'
+import { TransactionViewsMenu } from './TransactionViewsMenu'
 import { advancedCount, hasAnyFilter, type TransactionFilterState } from './transaction-filters'
 import { PAYMENT_STATUSES } from './transaction-meta'
 
@@ -20,30 +24,51 @@ interface TransactionFilterBarProps {
   onReset: () => void
   advancedOpen: boolean
   onAdvancedOpenChange: (open: boolean) => void
+  /** Enter in the search box. */
+  onSubmitSearch: () => void
+  searchInputRef?: Ref<HTMLInputElement>
+  /** What the backend understood in the search box (`meta.search.terms`). */
+  terms: SearchTerm[] | undefined
+  termsStale?: boolean
+  onRemoveTerm: (term: SearchTerm) => void
+  /** Enter would open the one transaction found. */
+  jumpReady?: boolean
+  /** The filters as a URL query without the page, for the views menu. */
+  viewQuery: string
+  onApplyView: (query: string) => void
 }
 
-export function TransactionFilterBar({ value, onChange, onReset, advancedOpen, onAdvancedOpenChange }: TransactionFilterBarProps) {
+export function TransactionFilterBar({
+  value,
+  onChange,
+  onReset,
+  advancedOpen,
+  onAdvancedOpenChange,
+  onSubmitSearch,
+  searchInputRef,
+  terms,
+  termsStale,
+  onRemoveTerm,
+  jumpReady,
+  viewQuery,
+  onApplyView,
+}: TransactionFilterBarProps) {
   const { t } = useTranslation('common')
   const { can } = usePermissions()
   const extra = advancedCount(value)
+  // Chips describe the text in the box; once it is cleared they no longer apply.
+  const searching = !!value.search.trim()
 
   return (
     <div className='bg-slate-200/80 p-px hud-clip'>
       <div className='space-y-3 bg-white p-4 hud-clip'>
         <div className='grid gap-3 md:grid-cols-[minmax(0,1fr)_11rem] lg:grid-cols-[minmax(0,1fr)_10.5rem_17.5rem_auto]'>
-          <div className='group relative'>
-            <span className='pointer-events-none absolute inset-y-0 left-0 flex w-10 items-center justify-center text-slate-400 group-focus-within:text-brand-purple'>
-              <Search className='size-4' aria-hidden />
-            </span>
-            <Input
-              value={value.search}
-              onChange={(e) => onChange({ search: e.target.value })}
-              placeholder={t('transactionPage.filters.searchPlaceholder')}
-              aria-label={t('transactionPage.filters.searchPlaceholder')}
-              title={t('transactionPage.filters.searchHint')}
-              className={cn(hudInputClass, 'h-10 bg-white pl-10 text-sm')}
-            />
-          </div>
+          <TransactionSearchBox
+            value={value.search}
+            onChange={(search) => onChange({ search })}
+            onSubmit={onSubmitSearch}
+            inputRef={searchInputRef}
+          />
           <Select value={value.status || ALL} onValueChange={(v) => onChange({ status: v === ALL ? '' : v })}>
             <SelectTrigger aria-label={t('transactionPage.filters.status')} className={cn('h-10 w-full bg-white', value.status && 'border-brand-purple/40')}>
               <SelectValue />
@@ -63,25 +88,30 @@ export function TransactionFilterBar({ value, onChange, onReset, advancedOpen, o
             placeholder={t('transactionPage.filters.anyDate')}
             className='md:col-span-2 lg:col-span-1'
           />
-          <button
-            type='button'
-            onClick={() => onAdvancedOpenChange(!advancedOpen)}
-            aria-expanded={advancedOpen}
-            aria-controls='transaction-more-filters'
-            className={cn(
-              'inline-flex h-10 items-center justify-center gap-2 rounded-md border px-3 font-display text-[11px] font-semibold uppercase tracking-[0.12em] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-purple/40 md:col-span-2 lg:col-span-1',
-              advancedOpen || extra
-                ? 'border-brand-purple/40 bg-brand-purple/10 text-brand-purple'
-                : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:text-brand-purple'
-            )}
-          >
-            <SlidersHorizontal className='size-3.5' aria-hidden />
-            {t('transactionPage.filters.more')}
-            {extra > 0 && (
-              <span className='grid min-w-5 place-items-center rounded-full bg-brand-purple px-1 text-[10px] text-white'>{extra}</span>
-            )}
-          </button>
+          <div className='flex gap-2 md:col-span-2 lg:col-span-1'>
+            <button
+              type='button'
+              onClick={() => onAdvancedOpenChange(!advancedOpen)}
+              aria-expanded={advancedOpen}
+              aria-controls='transaction-more-filters'
+              className={cn(
+                'inline-flex h-10 flex-1 items-center justify-center gap-2 rounded-md border px-3 font-display text-[11px] font-semibold uppercase tracking-[0.12em] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-purple/40 lg:flex-none',
+                advancedOpen || extra
+                  ? 'border-brand-purple/40 bg-brand-purple/10 text-brand-purple'
+                  : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:text-brand-purple'
+              )}
+            >
+              <SlidersHorizontal className='size-3.5' aria-hidden />
+              {t('transactionPage.filters.more')}
+              {extra > 0 && (
+                <span className='grid min-w-5 place-items-center rounded-full bg-brand-purple px-1 text-[10px] text-white'>{extra}</span>
+              )}
+            </button>
+            <TransactionViewsMenu currentQuery={viewQuery} onApply={onApplyView} className='flex-1 lg:flex-none' />
+          </div>
         </div>
+
+        {searching && <TransactionSearchTerms terms={terms} onRemove={onRemoveTerm} stale={termsStale} jumpReady={jumpReady} />}
 
         {advancedOpen && (
           <div

@@ -168,8 +168,8 @@
       "scopePage": "Total untuk halaman ini saja"
     },
     "filters": {
-      "searchPlaceholder": "Cari no. pembayaran, kanal, atau ID",
-      "searchHint": "Mencocokkan sebagian nomor pembayaran, kanal, atau status. Tempel ID transaksi, pesanan, atau metode pembayaran yang lengkap untuk hasil yang persis.",
+      "searchPlaceholder": "Cari no. pembayaran, email, no. HP, ID pemain, RRN, game…",
+      "searchHint": "Satu kotak untuk semuanya: no. pembayaran, ID transaksi atau pesanan, email, no. HP, ID pemain, RRN QRIS, TID supplier, IP, kode referral, nominal (50rb, >50rb), status (lunas, gagal), metode (qris), tanggal (kemarin), atau nama game. Email, no. HP, ID pemain, dan IP harus ditulis lengkap.",
       "status": "Status",
       "allStatuses": "Semua status",
       "anyDate": "Semua tanggal",
@@ -204,6 +204,108 @@
       "pending": "Menyiapkan file…",
       "success": "Ekspor berhasil diunduh",
       "error": "Gagal mengekspor transaksi. Coba lagi."
+    }
+  },
+  "transactionSearch": {
+    "termsLabel": "Yang dibaca dari pencarian",
+    "removeTerm": "Hapus {{label}}",
+    "jumpHint": "Tekan Enter untuk membuka transaksinya",
+    "matchedBy": "Cocok di: {{fields}}",
+    "incomplete": {
+      "email": "Email harus ditulis lengkap: data pribadi hanya dicocokkan persis.",
+      "other": "Data pribadi harus ditulis lengkap: email, no. HP, ID pemain, dan IP hanya dicocokkan persis."
+    },
+    "outsideRange": "{{formatted}} hasil di luar rentang tanggal",
+    "clearDates": "Hapus filter tanggal",
+    "didYouMean": "Mungkin maksud Anda:",
+    "term": {
+      "identifier": "ID",
+      "status": "Status: {{value}}",
+      "orderStatus": "Pengiriman: {{value}}",
+      "notDelivered": "Belum terkirim ke supplier",
+      "method": "Metode: {{value}}",
+      "date": "Tanggal: {{value}}",
+      "amount": "Nominal: {{value}}",
+      "amountCompare": "Nominal {{op}} {{value}}",
+      "noCallback": "Tanpa callback",
+      "text": "Game/produk: {{value}}"
+    },
+    "dateName": {
+      "today": "hari ini",
+      "yesterday": "kemarin",
+      "this_week": "minggu ini",
+      "this_month": "bulan ini",
+      "last_7_days": "7 hari terakhir",
+      "last_30_days": "30 hari terakhir"
+    },
+    "match": {
+      "payment_id": "ID transaksi",
+      "order_id": "ID pesanan",
+      "payment_method_id": "ID metode pembayaran",
+      "payment_number": "No. pembayaran",
+      "payment_number_part": "Sebagian no. pembayaran",
+      "email": "Email pembeli",
+      "phone": "No. HP pembeli",
+      "player_id": "ID pemain",
+      "rrn": "RRN QRIS",
+      "va_number": "No. VA",
+      "tid": "TID supplier",
+      "ip": "IP pembeli",
+      "referral_code": "Kode referral",
+      "gateway_ref": "Ref. gateway",
+      "amount": "Nominal",
+      "game": "Game/produk",
+      "product_sku": "SKU produk"
+    },
+    "recent": {
+      "title": "Pencarian terakhir",
+      "clear": "Hapus riwayat"
+    },
+    "views": {
+      "button": "Tampilan",
+      "builtIn": "Siap pakai",
+      "notDelivered": "Bayar tapi belum terkirim",
+      "failedToday": "Gagal hari ini",
+      "noCallback": "Tanpa callback",
+      "saved": "Tersimpan di browser ini",
+      "noneSaved": "Belum ada. Pasang filter, beri nama, lalu simpan.",
+      "saveCurrent": "Simpan tampilan ini",
+      "namePlaceholder": "Nama, mis. QRIS gagal",
+      "save": "Simpan",
+      "delete": "Hapus tampilan {{name}}",
+      "nothingToSave": "Belum ada filter yang dipasang, jadi belum ada yang bisa disimpan."
+    },
+    "stats": {
+      "open": "Statistik pencarian",
+      "eyebrow": "// Pencarian",
+      "title": "Statistik pencarian ({{days}} hari)",
+      "description": "Berapa kali admin mencari di daftar transaksi, per jenis pencarian. Yang dicatat hanya jumlahnya, bukan teks pencariannya.",
+      "searches": "Pencarian",
+      "zeroResults": "Tanpa hasil",
+      "zeroRate": "% tanpa hasil",
+      "class": "Jenis pencarian",
+      "empty": "Belum ada pencarian dalam {{days}} hari terakhir.",
+      "error": "Statistik pencarian belum bisa dimuat. Bisa jadi server belum mendukungnya.",
+      "retry": "Coba lagi"
+    },
+    "classes": {
+      "uuid": "ID lengkap (UUID)",
+      "payment_number": "No. pembayaran",
+      "payment_number_part": "Sebagian no. pembayaran",
+      "email": "Email",
+      "phone": "No. HP",
+      "number": "Angka (ID pemain, RRN, dll.)",
+      "code": "Kode (TID, referral, ref. gateway)",
+      "ip": "Alamat IP",
+      "amount": "Nominal",
+      "text": "Nama game/produk",
+      "status": "Status pembayaran",
+      "order_status": "Status pengiriman",
+      "method": "Metode pembayaran",
+      "date": "Tanggal",
+      "amount_range": "Rentang nominal",
+      "no_callback": "Tanpa callback",
+      "incomplete": "Data pribadi tidak lengkap"
     }
   },
   "paymentStatus": {
@@ -341,10 +443,11 @@
     "pageSizeLabel": "Baris per halaman",
     "pageSize": "{{count}} per halaman",
     "refresh": "Muat ulang",
-    "searchPlaceholder": "Cari di halaman ini: produk, SKU, atau ID",
+    "searchPlaceholder": "Cari pesanan: no. pembayaran, email, ID pemain, game…",
+    "searchHint": "Mencari di semua pesanan, dengan cara yang sama seperti di halaman Transaksi: no. pembayaran, email, no. HP, ID pemain, RRN, TID, nama game, status, atau tanggal. Email, no. HP, ID pemain, dan IP harus ditulis lengkap.",
     "stateLabel": "Respons penyedia di halaman ini",
     "stateAll": "Semua",
-    "pageOnlyHint": "Pencarian dan status hanya menyaring halaman yang tampil.",
+    "pageOnlyHint": "Filter respons penyedia hanya menyaring halaman yang tampil.",
     "provider": {
       "accepted": "Diterima",
       "rejected": "Ditolak",
@@ -353,6 +456,8 @@
     "rangeNewest": "{{from}}–{{to}} dari {{total}}, terbaru dulu",
     "rangeOldest": "{{from}}–{{to}} dari {{total}}, terlama dulu",
     "noMatch": "Tidak ada yang cocok di halaman ini. Coba halaman lain atau hapus filternya.",
+    "noSearchMatchTitle": "Tidak ada pesanan yang cocok",
+    "noSearchMatchBody": "Coba kata lain, atau tulis email, no. HP, dan ID pemain dengan lengkap.",
     "unnamed": "Produk tanpa nama",
     "openDetail": "Buka detail {{name}}",
     "hasVoucher": "Item ini punya kode voucher",
