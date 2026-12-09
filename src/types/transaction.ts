@@ -315,8 +315,8 @@ export interface TransactionDetail {
   status: string
   payment_method_id: string
   /**
-   * Gateway that took the payment: `paylabs`, `angkasapay`, or `redision` for payments made before the switch to
-   * Paylabs. Older backends do not send it.
+   * Gateway that took the payment: `paylabs`, `artopay`, `angkasapay` (removed 2026-12-08), or `redision` for
+   * payments made before the switch to Paylabs. Older backends do not send it.
    */
   gateway?: string
   /** The gateway's own order number (Paylabs), for looking the payment up in its dashboard. */
